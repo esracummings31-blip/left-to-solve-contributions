@@ -6,6 +6,7 @@ How it works: an OEIS conjecture is first stated in Lean (a *statement* PR, revi
 
 | Problem | PR | Kind | Status | New result or formalization | Summary |
 |---|---|---|---|---|---|
+| [A340526](https://oeis.org/A340526) | [#25805](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/25805) | Statement (proof ready) | Open (awaiting review) | new result (elementary); both conjectures | T(n,k) counts the divisors of the k-th blocks of the first n rows of A176206, and the row sums are A284870(n), the total number of parts of all partitions of 1..n. |
 | [A340426](https://oeis.org/A340426) | [#25700](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/25700) | Statement (proof ready) | Open (awaiting review) | new result (elementary); companion to A340525 | Row sums of T(n,k)=sigma(n-k+1)*A002865(k-1) equal A138879(n), the first differences of the sum of all parts of all partitions of n. |
 | [A340524](https://oeis.org/A340524) | [#25633](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/25633) | Statement (proof ready) | Open (awaiting review) | new result (elementary); companion to A340525 | Row sums of T(n,k)=d(n-k+1)*A002865(k-1) equal A138137(n), the first differences of the total-parts count A006128. |
 | [A340525](https://oeis.org/A340525) | [#25562](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/25562) | Statement (proof ready) | Open (awaiting review) | new result (elementary) | Row sums of T(n,k)=A006218(n-k+1)*A002865(k-1) equal A006128(n), the total number of parts in all partitions of n. |

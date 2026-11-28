@@ -6,6 +6,7 @@ How it works: an OEIS conjecture is first stated in Lean (a *statement* PR, revi
 
 | Problem | PR | Kind | Status | New result or formalization | Summary |
 |---|---|---|---|---|---|
+| [A339304](https://oeis.org/A339304) | [#26075](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/26075) | Statement (proof ready) | Open (awaiting review) | new result (elementary) | Row sums of d(A336811(n,k)) equal A138137(n), the first differences of the total-parts count A006128. |
 | [A337209](https://oeis.org/A337209) | [#25993](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/25993) | Statement (proof ready) | Open (awaiting review) | new result (elementary) | Row sums of sigma(A176206(n,k)) equal A066186(n), the sum of all parts of all partitions of n. |
 | [A339258](https://oeis.org/A339258) | [#25925](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/25925) | Statement (proof ready) | Open (awaiting review) | new result (elementary) | Row sums of d(A176206(n,k)) equal A006128(n), the total number of parts in all partitions of n. |
 | [A340527](https://oeis.org/A340527) | [#25859](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/25859) | Statement (proof ready) | Open (awaiting review) | partial: new result (elementary) for conjectures 1-2; conjecture 3 not addressed | T(n,k) is the sum of sigma over the k-th blocks of the first n rows of A176206, and the row sums are A182738(n), the sum of all parts of all partitions of 1..n. (Conjecture 3, symmetric tower, not addressed.) |

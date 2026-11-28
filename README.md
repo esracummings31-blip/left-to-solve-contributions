@@ -6,6 +6,7 @@ How it works: an OEIS conjecture is first stated in Lean (a *statement* PR, revi
 
 | Problem | PR | Kind | Status | New result or formalization | Summary |
 |---|---|---|---|---|---|
+| [A382427](https://oeis.org/A382427) | [#26440](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/26440) | Statement (proof ready) | Open (awaiting review) | new result (Wiseman conjecture; real combinatorial argument) | A partition can be split into constant blocks with distinct sums iff it has a permutation whose run-sums are all distinct. |
 | [A239455](https://oeis.org/A239455) | [#26333](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/26333) | Statement (proof ready) | Open (awaiting review) | new result (Wiseman 2025 conjecture; real combinatorial argument) | A partition is Look-and-Say iff it has a permutation whose run-lengths are all distinct. |
 | [A339304](https://oeis.org/A339304) | [#26075](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/26075) | Statement (proof ready) | Open (awaiting review) | new result (elementary) | Row sums of d(A336811(n,k)) equal A138137(n), the first differences of the total-parts count A006128. |
 | [A337209](https://oeis.org/A337209) | [#25993](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/25993) | Statement (proof ready) | Open (awaiting review) | new result (elementary) | Row sums of sigma(A176206(n,k)) equal A066186(n), the sum of all parts of all partitions of n. |

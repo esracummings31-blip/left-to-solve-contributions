@@ -6,6 +6,7 @@ How it works: an OEIS conjecture is first stated in Lean (a *statement* PR, revi
 
 | Problem | PR | Kind | Status | New result or formalization | Summary |
 |---|---|---|---|---|---|
+| [A163000](https://oeis.org/A163000) | [#21538](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/21538) | Statement (proof ready) | Open (awaiting review) | Formalization (Davis-Webb/Carlitz count); site difficulty 45 | Number of k with C(n,k) == 2 mod 4 equals A033264(n) * 2^(s(n)-1), where s = binary digit sum and A033264 counts 10 blocks in binary n. |
 | [A069517](https://oeis.org/A069517) | [#17494](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/17494) | Statement (proof ready) | Open (awaiting review) | New result | Proves Peter Bala's 2026 conjecture linking the sequence to the running time of a small Wolfram Turing machine. |
 | [A393210](https://oeis.org/A393210) | [#4658](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/4658) | Proof ready (statement by another contributor) | Open (awaiting review) | New result | Proves Bala's companion conjecture; statement PR is by marcelopierry, proof waits for its merge. |
 | [A377714](https://oeis.org/A377714) | [#18342](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/18342) | Statement (proof ready) | Open (awaiting review) | New result | Proves Chai Wah Wu's conjectured linear recurrence and generating function. |

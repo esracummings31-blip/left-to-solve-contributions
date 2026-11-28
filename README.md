@@ -6,6 +6,7 @@ How it works: an OEIS conjecture is first stated in Lean (a *statement* PR, revi
 
 | Problem | PR | Kind | Status | New result or formalization | Summary |
 |---|---|---|---|---|---|
+| [A340524](https://oeis.org/A340524) | [#25633](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/25633) | Statement (proof ready) | Open (awaiting review) | new result (elementary); companion to A340525 | Row sums of T(n,k)=d(n-k+1)*A002865(k-1) equal A138137(n), the first differences of the total-parts count A006128. |
 | [A340525](https://oeis.org/A340525) | [#25562](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/25562) | Statement (proof ready) | Open (awaiting review) | new result (elementary) | Row sums of T(n,k)=A006218(n-k+1)*A002865(k-1) equal A006128(n), the total number of parts in all partitions of n. |
 | [A225004](https://oeis.org/A225004) | [#25383](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/25383) | Proof | Open (awaiting review) | new, elementary (proof of merged statement by @LAPRAI) | Every multiple m of n with d(m) < 2d(n) divides n^2, so in particular a(n) does |
 | [A222955](https://oeis.org/A222955) | [#25216](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/25216) | Proof | Open (awaiting review) | new, elementary (proof of merged statement by @agchua) | A binary column has zero least-squares slope iff its 1-positions sum equals that of its reverse (iff same partial-sum totals) |

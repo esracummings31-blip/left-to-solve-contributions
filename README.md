@@ -6,6 +6,7 @@ How it works: an OEIS conjecture is first stated in Lean (a *statement* PR, revi
 
 | Problem | PR | Kind | Status | New result or formalization | Summary |
 |---|---|---|---|---|---|
+| [A371737](https://oeis.org/A371737) | [#25026](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/25026) | Statement (proof ready) | Open (awaiting review) | new, elementary; conjecture (1) only, (2) not addressed | Zeros of A371737 are exactly A327782 (both mean: no n = m*d with m>=2, 2m<=d+1) |
 | [A384318](https://oeis.org/A384318) | [#24928](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/24928) | Statement (proof ready) | Open (awaiting review) | new, elementary (companion of A384350) | A strict partition is not maximally refined iff its parts admit more than one disjoint family of strict partitions |
 | [A384350](https://oeis.org/A384350) | [#24884](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/24884) | Statement (proof ready) | Open (awaiting review) | new, elementary | A set S has some element equal to a sum of distinct non-elements iff its elements admit more than one disjoint family of strict partitions |
 | [A391629](https://oeis.org/A391629) | [#24830](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/24830) | Statement (proof ready) | Open (awaiting review) | new, elementary | A weakly increasing multiset of n is the first sums of a partition only if it is (n), n>=2, or c^s with c even, s>=2; these are counted by A368684, so a(n) = A000041(n) - A368684(n) |

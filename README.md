@@ -6,6 +6,7 @@ How it works: an OEIS conjecture is first stated in Lean (a *statement* PR, revi
 
 | Problem | PR | Kind | Status | New result or formalization | Summary |
 |---|---|---|---|---|---|
+| [A391629](https://oeis.org/A391629) | [#24830](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/24830) | Statement (proof ready) | Open (awaiting review) | new, elementary | A weakly increasing multiset of n is the first sums of a partition only if it is (n), n>=2, or c^s with c even, s>=2; these are counted by A368684, so a(n) = A000041(n) - A368684(n) |
 | [A391620](https://oeis.org/A391620) | [#24736](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/24736) | Statement (proof ready) | Open (awaiting review) | new, elementary | Partitions that are first sums of a composition with all parts >1 are exactly those with all parts >=4 (Wiseman conj.) |
 | [A340581](https://oeis.org/A340581) | [#24651](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/24651) | Statement (proof ready) | Open (awaiting review) | Formalization (classical parts-count identity, summed over j <= n); site difficulty 45 | Divisors of all terms of row n = all parts of all partitions of all j <= n (as multisets) |
 | [A340061](https://oeis.org/A340061) | [#24568](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/24568) | Statement (proof ready) | Open (awaiting review) | Formalization (classical parts-count identity sum_j p(n-jd)); site difficulty 45 | Divisors of all terms of row n = all parts of all partitions of n (as multisets) |

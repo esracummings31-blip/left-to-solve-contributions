@@ -6,6 +6,7 @@ How it works: an OEIS conjecture is first stated in Lean (a *statement* PR, revi
 
 | Problem | PR | Kind | Status | New result or formalization | Summary |
 |---|---|---|---|---|---|
+| [A340525](https://oeis.org/A340525) | [#25562](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/25562) | Statement (proof ready) | Open (awaiting review) | new result (elementary) | Row sums of T(n,k)=A006218(n-k+1)*A002865(k-1) equal A006128(n), the total number of parts in all partitions of n. |
 | [A225004](https://oeis.org/A225004) | [#25383](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/25383) | Proof | Open (awaiting review) | new, elementary (proof of merged statement by @LAPRAI) | Every multiple m of n with d(m) < 2d(n) divides n^2, so in particular a(n) does |
 | [A222955](https://oeis.org/A222955) | [#25216](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/25216) | Proof | Open (awaiting review) | new, elementary (proof of merged statement by @agchua) | A binary column has zero least-squares slope iff its 1-positions sum equals that of its reverse (iff same partial-sum totals) |
 | [A360068](https://oeis.org/A360068) | [#25120](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/25120) | Proof | Open (awaiting review) | new, elementary (proof of merged statement by @agchua) | No partition of a squarefree n >= 2 has parts mean = multiplicities mean (n*d = k^2 forces k = n, all parts 1) |

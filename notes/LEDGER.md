@@ -274,3 +274,8 @@ Status update ~1:20 CT:
   desk note (hard/oeis-a337276/note.txt) NOT posted, no statement_seems_false release possible. No lease held.
 - A337276 conjecture NOT proved. Research pushed to left-to-solve-contributions notes/oeis-a337276/.
 - Box network (NordVPN DNS) flaky 12:50–1:18 CT; a fork `git pull` of upstream main timed out (fork still at Nov 28).
+- ~1:50 CT: candidate search for one hard, uncrowded problem with a correct statement on main. Checked (all already
+  have a merged solution): oeis-a333650, oeis-a156907, oeis-a156908, oeis-a264591, oeis-a393870; oeis-a227015 is
+  "only a mis-stated version proved". OeisA108866.conjecture: open core is Wieferich-type (crowded notes; R1.H1–H3,
+  R2.H1–H2 open). Triaged OeisA153330.conjecture3 (statement correct; no counterexample to 2·10^7; open
+  Collatz-structure problem): hard/OeisA153330.conjecture3/prior.md. No proof, no lease, no PR. Usage 38.8% at 1:20 CT.

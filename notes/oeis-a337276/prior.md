@@ -35,3 +35,21 @@ meaningless; the buggy one is "proved" false trivially).
   p = 1093). R1 merged upstream; its hypotheses are open but crowded by kumagi/alecdibble/perturbedmuffin notes.
 - oeis-a395616: no structured construction; wangyi111 actively working it → left alone.
 - Many tractable OEIS conjectures in old local snapshots were already swept (stale data; always re-check live).
+
+## Session 2 (2026-12-01, 8:52–10:15 PM CT): conditional reduction, `reduction.lean`
+`reduction.lean` (self-contained: includes welldef.lean; imports OMAStatements.S_oeis_a337276_fixed;
+996 lines; every theorem's axioms are exactly propext, Classical.choice, Quot.sound; no sorry).
+Indexing: `x k` = newest entry of `terms k` = A336957(k+2) (x 0 = 2, x 1 = 6, ...).
+Formalized from Nichols arXiv:2609.18054 (elementary parts):
+- Lemma 2.3 `debut_shape`; infinitely many debuts with large debut prime `debut_exists`.
+- Lemma 4.1 `prime_recurs` (every prime divides infinitely many terms; elementary, fully proved).
+- Lemma 2.2/2.7(3) `cutoff_exists`; Lemma 2.11 `full_return`; Cor 2.12 `episode_grammar`,
+  `pred_free_or_full`, `proper_pred_full`; (3.1) `proper_le_full_add` (P_N ≤ F_N + C₀).
+- Lemma 4.3 (downward rescaling) `rescale_down`; Lemma 5.1 `near_height_replacement`;
+  Cor 5.2 `full_envelope`, `proper_unbounded`.
+- Lemma 9.1 `eventual_cover`, Lemma 9.2 + Thm 1.1 `surjective_of_episodeExclusion`,
+  and the corrected `main` from each hypothesis: `main_of_episodeExclusion`, `main_of_fullStartFinite`,
+  `main_of_properExcess`. Hypothesis chain: ProperExcess → FullStartFinite → EpisodeExclusion → main.
+Remaining open input = `ProperExcess` (Nichols (8.6) + Lemma 5.4: weighted prime-exchange counting, uses PNT/Mertens).
+NB: every hypothesis is trivially implied by the conjecture itself (it only speaks about omitted m), so this is a
+reduction of the conjecture to a counting statement about proper vs full terms, not new evidence of truth.

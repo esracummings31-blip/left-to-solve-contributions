@@ -279,3 +279,10 @@ Status update ~1:20 CT:
   "only a mis-stated version proved". OeisA108866.conjecture: open core is Wieferich-type (crowded notes; R1.H1–H3,
   R2.H1–H2 open). Triaged OeisA153330.conjecture3 (statement correct; no counterexample to 2·10^7; open
   Collatz-structure problem): hard/OeisA153330.conjecture3/prior.md. No proof, no lease, no PR. Usage 38.8% at 1:20 CT.
+  Collatz-structure problem): hard/OeisA153330.conjecture3/prior.md. No proof, no lease, no PR. Usage 38.8% at 1:20 CT.
+
+Session 2 on oeis-a337276 (8:52 PM CT Dec 1, usage-splurge run; only this problem):
+- hard/oeis-a337276/reduction.lean (checks; axioms propext/Classical.choice/Quot.sound; no sorry): elementary part of
+  Nichols arXiv:2609.18054 formalized on the corrected statement; `main_of_properExcess` proves corrected `main`
+  from the named hypothesis `ProperExcess` (analytic counting step, PNT/Mertens). Conjecture NOT proved unconditionally.
+- Pushed to left-to-solve-contributions notes/oeis-a337276/ (README, prior.md, reduction.lean). No PR, no site submission.

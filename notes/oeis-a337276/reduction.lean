@@ -1,0 +1,996 @@
+import OMAStatements.S_oeis_a337276_fixed
+
+/-! # A337276 (corrected statement): elementary part of Nichols, arXiv:2609.18054, in Lean
+
+Everything here is kernel-checked with only propext / Classical.choice / Quot.sound.
+The conjecture is NOT proved unconditionally: `main_of_properExcess` derives the corrected
+`main` from the explicit named hypothesis `ProperExcess` (the analytic content of Nichols §§4.2–8,
+which uses the prime number theorem and Mertens). -/
+
+namespace OMA.S_oeis_a337276
+
+/-- Invariant of the prefix lists: newest-first list of length ≥ 2, positive entries,
+and the newest term has a prime not dividing the one before it (novelty). -/
+def Inv (L : List ℕ) : Prop :=
+  2 ≤ L.length ∧ (∀ x ∈ L, 0 < x) ∧
+    ∃ r : ℕ, r.Prime ∧ r ∣ L.getD 0 0 ∧ ¬ r ∣ L.getD 1 0
+
+lemma candidates_nonempty (L : List ℕ) (h : Inv L) :
+    {m : ℕ | 0 < m ∧ m ∉ L ∧ 1 < Nat.gcd m (L.getD 0 0) ∧ Nat.gcd m (L.getD 1 0) = 1 ∧
+      ∃ p : ℕ, p.Prime ∧ p ∣ m ∧ ¬ p ∣ L.getD 0 0}.Nonempty := by
+  obtain ⟨hlen, hpos, r, hr, hr0, hr1⟩ := h
+  set M := L.foldr max 0 with hM
+  have hle : ∀ x ∈ L, x ≤ M := by
+    intro x hx
+    clear hpos hr0 hr1 hlen
+    induction L with
+    | nil => simp at hx
+    | cons y L ih =>
+      simp only [List.foldr_cons] at hM ⊢
+      rcases List.mem_cons.mp hx with rfl | hx
+      · exact le_max_left _ _
+      · exact le_trans (ih rfl hx) (le_max_right _ _)
+  obtain ⟨Q, hQge, hQ⟩ := Nat.exists_infinite_primes (M + r + 1)
+  have h0mem : L.getD 0 0 ∈ L := by
+    rcases L with _ | ⟨a, _ | ⟨b, L⟩⟩ <;> simp_all
+  have h1mem : L.getD 1 0 ∈ L := by
+    rcases L with _ | ⟨a, _ | ⟨b, L⟩⟩ <;> simp_all
+  have hQ0 : ¬ Q ∣ L.getD 0 0 := by
+    intro hd
+    have := Nat.le_of_dvd (hpos _ h0mem) hd
+    have := hle _ h0mem
+    omega
+  have hQ1 : ¬ Q ∣ L.getD 1 0 := by
+    intro hd
+    have := Nat.le_of_dvd (hpos _ h1mem) hd
+    have := hle _ h1mem
+    omega
+  refine ⟨r * Q, ?_, ?_, ?_, ?_, Q, hQ, dvd_mul_left _ _, hQ0⟩
+  · exact Nat.mul_pos hr.pos hQ.pos
+  · intro hm
+    have h1 := hle _ hm
+    have : Q ≤ r * Q := Nat.le_mul_of_pos_left Q hr.pos
+    have : 2 * Q ≤ r * Q := Nat.mul_le_mul_right Q hr.two_le
+    omega
+  · have hd : r ∣ Nat.gcd (r * Q) (L.getD 0 0) := Nat.dvd_gcd (dvd_mul_right _ _) hr0
+    have hpos' : 0 < Nat.gcd (r * Q) (L.getD 0 0) :=
+      Nat.gcd_pos_of_pos_right _ (hpos _ h0mem)
+    have := Nat.le_of_dvd hpos' hd
+    have := hr.two_le
+    omega
+  · apply Nat.Coprime.mul
+    · exact (Nat.Prime.coprime_iff_not_dvd hr).mpr hr1
+    · exact (Nat.Prime.coprime_iff_not_dvd hQ).mpr hQ1
+
+lemma next_spec (L : List ℕ) (h : Inv L) :
+    0 < next L ∧ next L ∉ L ∧ 1 < Nat.gcd (next L) (L.getD 0 0) ∧
+      Nat.gcd (next L) (L.getD 1 0) = 1 ∧
+      ∃ p : ℕ, p.Prime ∧ p ∣ next L ∧ ¬ p ∣ L.getD 0 0 :=
+  Nat.sInf_mem (candidates_nonempty L h)
+
+lemma inv_next (L : List ℕ) (h : Inv L) : Inv (next L :: L) := by
+  obtain ⟨hpos, -, -, -, p, hp, hpd, hpn⟩ := next_spec L h
+  refine ⟨by simp only [List.length_cons]; have := h.1; omega, ?_, p, hp, by simpa using hpd, ?_⟩
+  · intro x hx
+    rcases List.mem_cons.mp hx with rfl | hx
+    · exact hpos
+    · exact h.2.1 x hx
+  · rcases L with _ | ⟨a, L⟩
+    · exact absurd h.1 (by simp)
+    · simpa using hpn
+
+theorem inv_terms (k : ℕ) : Inv (terms k) := by
+  induction k with
+  | zero => exact ⟨by simp [terms], by simp [terms], 2, Nat.prime_two, by simp [terms], by simp [terms]⟩
+  | succ k ih => exact inv_next _ ih
+
+/-- Every term after the seeds satisfies the Enots Wolley rules, so the formal sequence is the
+greedy sequence of A336957 (no junk values). -/
+theorem terms_succ_spec (k : ℕ) :
+    let L := terms k
+    0 < next L ∧ next L ∉ L ∧ 1 < Nat.gcd (next L) (L.getD 0 0) ∧
+      Nat.gcd (next L) (L.getD 1 0) = 1 ∧
+      ∃ p : ℕ, p.Prime ∧ p ∣ next L ∧ ¬ p ∣ L.getD 0 0 :=
+  next_spec _ (inv_terms k)
+
+
+
+/-! ## Every prime eventually divides a term (Nichols, Lemmas 2.3 and 2.4; OEIS A336957) -/
+
+def Seen (k p : ℕ) : Prop := ∃ x ∈ terms k, p ∣ x
+
+lemma terms_succ (k : ℕ) : terms (k + 1) = next (terms k) :: terms k := rfl
+
+lemma nodup_terms (k : ℕ) : (terms k).Nodup := by
+  induction k with
+  | zero => decide
+  | succ k ih =>
+    rw [terms_succ]
+    exact List.Nodup.cons (next_spec _ (inv_terms k)).2.1 ih
+
+lemma getD0_mem (k : ℕ) : (terms k).getD 0 0 ∈ terms k := by
+  have h := (inv_terms k).1
+  rcases hL : terms k with _ | ⟨a, _ | ⟨b, L⟩⟩ <;> simp_all
+
+lemma getD1_mem (k : ℕ) : (terms k).getD 1 0 ∈ terms k := by
+  have h := (inv_terms k).1
+  rcases hL : terms k with _ | ⟨a, _ | ⟨b, L⟩⟩ <;> simp_all
+
+lemma pos_of_mem {k x : ℕ} (hx : x ∈ terms k) : 0 < x := (inv_terms k).2.1 x hx
+
+/-- A candidate `b * R` built from a prime `b` of the newest term that avoids the previous
+term and an unseen prime `R`. -/
+lemma cand_mem (k b R : ℕ) (hb : b.Prime) (hb0 : b ∣ (terms k).getD 0 0)
+    (hb1 : ¬ b ∣ (terms k).getD 1 0) (hR : R.Prime) (hRu : ¬ Seen k R) :
+    b * R ∈ {m : ℕ | 0 < m ∧ m ∉ terms k ∧ 1 < Nat.gcd m ((terms k).getD 0 0) ∧
+      Nat.gcd m ((terms k).getD 1 0) = 1 ∧
+      ∃ p : ℕ, p.Prime ∧ p ∣ m ∧ ¬ p ∣ (terms k).getD 0 0} := by
+  have hR0 : ¬ R ∣ (terms k).getD 0 0 := fun h => hRu ⟨_, getD0_mem k, h⟩
+  have hR1 : ¬ R ∣ (terms k).getD 1 0 := fun h => hRu ⟨_, getD1_mem k, h⟩
+  refine ⟨Nat.mul_pos hb.pos hR.pos, ?_, ?_, ?_, R, hR, dvd_mul_left _ _, hR0⟩
+  · intro hm; exact hRu ⟨_, hm, dvd_mul_left _ _⟩
+  · have hd : b ∣ Nat.gcd (b * R) ((terms k).getD 0 0) := Nat.dvd_gcd (dvd_mul_right _ _) hb0
+    have := Nat.le_of_dvd (Nat.gcd_pos_of_pos_right _ (pos_of_mem (getD0_mem k))) hd
+    have := hb.two_le
+    omega
+  · exact Nat.Coprime.mul ((Nat.Prime.coprime_iff_not_dvd hb).mpr hb1)
+      ((Nat.Prime.coprime_iff_not_dvd hR).mpr hR1)
+
+/-- Debut order: when a prime `Q` first appears, every smaller prime has already appeared. -/
+lemma debut_order (k Q R : ℕ) (hQ : Q.Prime) (hQd : Q ∣ next (terms k)) (hQu : ¬ Seen k Q)
+    (hR : R.Prime) (hRQ : R < Q) : Seen k R := by
+  by_contra hRu
+  obtain ⟨-, -, hg0, hg1, -⟩ := next_spec _ (inv_terms k)
+  obtain ⟨b, hb, hbd⟩ := Nat.exists_prime_and_dvd (ne_of_gt hg0)
+  have hbn : b ∣ next (terms k) := hbd.trans (Nat.gcd_dvd_left _ _)
+  have hb0 : b ∣ (terms k).getD 0 0 := hbd.trans (Nat.gcd_dvd_right _ _)
+  have hb1 : ¬ b ∣ (terms k).getD 1 0 := by
+    intro h
+    have := Nat.dvd_gcd hbn h
+    rw [hg1] at this
+    exact hb.one_lt.ne' (Nat.dvd_one.mp this)
+  have hle : next (terms k) ≤ b * R := Nat.sInf_le (cand_mem k b R hb hb0 hb1 hR hRu)
+  have hbQ : b ≠ Q := by
+    rintro rfl; exact hQu ⟨_, getD0_mem k, hb0⟩
+  have hdiv : b * Q ∣ next (terms k) :=
+    Nat.Coprime.mul_dvd_of_dvd_of_dvd ((Nat.coprime_primes hb hQ).mpr hbQ) hbn hQd
+  have := Nat.le_of_dvd (next_spec _ (inv_terms k)).1 hdiv
+  have : b * R < b * Q := Nat.mul_lt_mul_of_pos_left hRQ hb.pos
+  omega
+
+lemma seen_mono {k p : ℕ} (h : Seen k p) : Seen (k + 1) p := by
+  obtain ⟨x, hx, hd⟩ := h
+  exact ⟨x, by rw [terms_succ]; exact List.mem_cons_of_mem _ hx, hd⟩
+
+lemma seen_mono' {j k p : ℕ} (hjk : j ≤ k) (h : Seen j p) : Seen k p := by
+  induction hjk with
+  | refl => exact h
+  | step _ ih => exact seen_mono ih
+
+/-- Seen primes form an initial segment of the primes. -/
+lemma seen_down (k : ℕ) : ∀ p q : ℕ, p.Prime → q.Prime → q < p → Seen k p → Seen k q := by
+  induction k with
+  | zero =>
+    intro p q hp hq hqp ⟨x, hx, hd⟩
+    simp [terms] at hx
+    rcases hx with rfl | rfl
+    · have := Nat.le_of_dvd (by norm_num) hd
+      have := hq.two_le
+      have := hp.two_le
+      interval_cases p; omega
+    · exact absurd (Nat.dvd_one.mp hd) hp.one_lt.ne'
+  | succ k ih =>
+    intro p q hp hq hqp hs
+    by_cases hk : Seen k p
+    · exact seen_mono (ih p q hp hq hqp hk)
+    · obtain ⟨x, hx, hd⟩ := hs
+      rw [terms_succ] at hx
+      rcases List.mem_cons.mp hx with rfl | hx
+      · exact seen_mono (debut_order k p q hp hd hk hq hqp)
+      · exact absurd ⟨x, hx, hd⟩ hk
+
+/-- A fixed unseen prime bounds the whole prefix (Lemma 2.4). -/
+lemma bound_of_unseen (k Q : ℕ) (hQ : Q.Prime) (hQu : ¬ Seen k Q) : ∀ x ∈ terms k, x < Q * Q := by
+  induction k with
+  | zero =>
+    intro x hx
+    simp [terms] at hx
+    have := hQ.two_le
+    rcases hx with rfl | rfl <;> nlinarith
+  | succ k ih =>
+    have hQu' : ¬ Seen k Q := fun h => hQu (seen_mono h)
+    intro x hx
+    rw [terms_succ] at hx
+    rcases List.mem_cons.mp hx with rfl | hx
+    · obtain ⟨-, -, r, hr, hr0, hr1⟩ := inv_terms k
+      have hrs : Seen k r := ⟨_, getD0_mem k, hr0⟩
+      have hrQ : r < Q := by
+        rcases lt_trichotomy r Q with h | rfl | h
+        · exact h
+        · exact absurd hrs hQu'
+        · exact absurd (seen_down k r Q hr hQ h hrs) hQu'
+      have h1 : next (terms k) ≤ r * Q := Nat.sInf_le (cand_mem k r Q hr hr0 hr1 hQ hQu')
+      have : r * Q < Q * Q := Nat.mul_lt_mul_of_pos_right hrQ hQ.pos
+      show next (terms k) < Q * Q
+      omega
+    · exact ih hQu' x hx
+
+lemma length_terms (k : ℕ) : (terms k).length = k + 2 := by
+  induction k with
+  | zero => rfl
+  | succ k ih => rw [terms_succ, List.length_cons, ih]
+
+/-- Every prime divides some term of the Enots Wolley sequence. -/
+theorem every_prime_seen (p : ℕ) (hp : p.Prime) : ∃ k, Seen k p := by
+  by_contra h
+  simp only [not_exists] at h
+  have hb := bound_of_unseen (p * p) p hp (h _)
+  have hsub : (terms (p * p)).toFinset ⊆ Finset.range (p * p) := by
+    intro x hx
+    rw [List.mem_toFinset] at hx
+    exact Finset.mem_range.mpr (hb x hx)
+  have := Finset.card_le_card hsub
+  rw [List.toFinset_card_of_nodup (nodup_terms _), length_terms, Finset.card_range] at this
+  omega
+
+end OMA.S_oeis_a337276
+
+
+namespace OMA.S_oeis_a337276
+
+/-! ## Indexed view: `x k` is the newest term of `terms k` (so `x k = a_{k+2}` in OEIS offset 1). -/
+
+noncomputable def x (k : ℕ) : ℕ := (terms k).getD 0 0
+
+lemma x_succ (k : ℕ) : x (k + 1) = next (terms k) := rfl
+
+lemma getD1_succ (k : ℕ) : (terms (k + 1)).getD 1 0 = x k := by
+  rw [terms_succ]; rfl
+
+lemma x_zero : x 0 = 2 := rfl
+
+lemma getD1_zero : (terms 0).getD 1 0 = 1 := rfl
+
+lemma mem_terms (k y : ℕ) : y ∈ terms k ↔ y = 1 ∨ ∃ j ≤ k, y = x j := by
+  induction k with
+  | zero =>
+    simp only [terms, List.mem_cons, List.not_mem_nil, or_false, Nat.le_zero, exists_eq_left]
+    rw [x_zero]; tauto
+  | succ k ih =>
+    rw [terms_succ, List.mem_cons, ih, ← x_succ]
+    constructor
+    · rintro (h | h | ⟨j, hj, rfl⟩)
+      · exact Or.inr ⟨k + 1, le_rfl, h⟩
+      · exact Or.inl h
+      · exact Or.inr ⟨j, by omega, rfl⟩
+    · rintro (h | ⟨j, hj, rfl⟩)
+      · exact Or.inr (Or.inl h)
+      · rcases Nat.lt_or_ge j (k + 1) with h | h
+        · exact Or.inr (Or.inr ⟨j, by omega, rfl⟩)
+        · left; have : j = k + 1 := by omega
+          subst this; rfl
+
+lemma x_mem (j k : ℕ) (h : j ≤ k) : x j ∈ terms k := (mem_terms k _).2 (Or.inr ⟨j, h, rfl⟩)
+
+lemma x_pos (k : ℕ) : 0 < x k := pos_of_mem (x_mem k k le_rfl)
+
+lemma x_ne_of_lt {i j : ℕ} (h : j < i) : x i ≠ x j := by
+  obtain ⟨i, rfl⟩ : ∃ i', i = i' + 1 := ⟨i - 1, by omega⟩
+  intro he
+  have := (next_spec _ (inv_terms i)).2.1
+  rw [← x_succ, he] at this
+  exact this (x_mem j i (by omega))
+
+lemma x_injective : Function.Injective x := by
+  intro i j h
+  rcases lt_trichotomy i j with hij | rfl | hij
+  · exact absurd h.symm (x_ne_of_lt hij)
+  · rfl
+  · exact absurd h (x_ne_of_lt hij)
+
+/-- The admissible-candidate set at prefix `L`. -/
+def Adm (L : List ℕ) (m : ℕ) : Prop :=
+  0 < m ∧ m ∉ L ∧ 1 < Nat.gcd m (L.getD 0 0) ∧ Nat.gcd m (L.getD 1 0) = 1 ∧
+    ∃ p : ℕ, p.Prime ∧ p ∣ m ∧ ¬ p ∣ L.getD 0 0
+
+lemma x_succ_le (k m : ℕ) (h : Adm (terms k) m) : x (k + 1) ≤ m := Nat.sInf_le h
+
+lemma x_succ_adm (k : ℕ) : Adm (terms k) (x (k + 1)) := next_spec _ (inv_terms k)
+
+lemma bound_terms (K : ℕ) : ∃ M, ∀ y ∈ terms K, y ≤ M :=
+  ⟨(terms K).sum, fun _ hy => List.le_sum_of_mem hy⟩
+
+lemma unseen_of_big (K Q M : ℕ) (hM : ∀ y ∈ terms K, y ≤ M) (hQ : M < Q) : ¬ Seen K Q := by
+  rintro ⟨y, hy, hd⟩
+  have := Nat.le_of_dvd (pos_of_mem hy) hd
+  have := hM y hy
+  omega
+
+/-- Nichols Lemma 2.3: a debut term is `b * Q` with `b` a prime of the predecessor avoiding the
+term before it. -/
+theorem debut_shape (k Q : ℕ) (hQ : Q.Prime) (hQd : Q ∣ x (k + 1)) (hQu : ¬ Seen k Q) :
+    ∃ b, b.Prime ∧ b ∣ x k ∧ ¬ b ∣ (terms k).getD 1 0 ∧ x (k + 1) = b * Q := by
+  obtain ⟨hpos, -, hg0, hg1, -⟩ := x_succ_adm k
+  obtain ⟨b, hb, hbd⟩ := Nat.exists_prime_and_dvd (ne_of_gt hg0)
+  have hbn : b ∣ x (k + 1) := hbd.trans (Nat.gcd_dvd_left _ _)
+  have hb0 : b ∣ x k := hbd.trans (Nat.gcd_dvd_right _ _)
+  have hb1 : ¬ b ∣ (terms k).getD 1 0 := by
+    intro h
+    have := Nat.dvd_gcd hbn h
+    rw [hg1] at this
+    exact hb.one_lt.ne' (Nat.dvd_one.mp this)
+  have hle : x (k + 1) ≤ b * Q := x_succ_le k _ (cand_mem k b Q hb hb0 hb1 hQ hQu)
+  have hbQ : b ≠ Q := by
+    rintro rfl; exact hQu ⟨_, getD0_mem k, hb0⟩
+  have hdiv : b * Q ∣ x (k + 1) :=
+    Nat.Coprime.mul_dvd_of_dvd_of_dvd ((Nat.coprime_primes hb hQ).mpr hbQ) hbn hQd
+  exact ⟨b, hb, hb0, hb1, le_antisymm hle (Nat.le_of_dvd hpos hdiv)⟩
+
+/-- Infinitely many debuts, with arbitrarily large debut primes. -/
+theorem debut_exists (K B : ℕ) : ∃ k ≥ K, ∃ Q, Q.Prime ∧ B < Q ∧ Q ∣ x (k + 1) ∧ ¬ Seen k Q := by
+  obtain ⟨M, hM⟩ := bound_terms K
+  obtain ⟨Q, hQge, hQ⟩ := Nat.exists_infinite_primes (M + B + 1)
+  have hu : ¬ Seen K Q := unseen_of_big K Q M hM (by omega)
+  have hex : ∃ k, Seen k Q := every_prime_seen Q hQ
+  classical
+  let k' := Nat.find hex
+  have hk' : Seen k' Q := Nat.find_spec hex
+  have hmin : ∀ j < k', ¬ Seen j Q := fun j hj => Nat.find_min hex hj
+  have hK : K < k' := by
+    by_contra h
+    exact hu (seen_mono' (by omega) hk')
+  obtain ⟨k, hk⟩ : ∃ k, k' = k + 1 := ⟨k' - 1, by omega⟩
+  have hku : ¬ Seen k Q := hmin k (by omega)
+  refine ⟨k, by omega, Q, hQ, by omega, ?_, hku⟩
+  obtain ⟨y, hy, hd⟩ := hk'
+  rw [hk, terms_succ] at hy
+  rcases List.mem_cons.mp hy with rfl | hy
+  · exact hd
+  · exact absurd ⟨y, hy, hd⟩ hku
+
+/-- Bounded values occur only finitely often (terms are distinct). -/
+lemma not_frequently_bounded (B : ℕ) : ¬ ∀ K, ∃ k ≥ K, x k < B := by
+  intro h
+  have hinf : {k | x k < B}.Infinite := by
+    refine Set.infinite_of_forall_exists_gt fun K => ?_
+    obtain ⟨k, hk, hb⟩ := h (K + 1)
+    exact ⟨k, hb, by omega⟩
+  have himg : (x '' {k | x k < B}).Infinite := hinf.image (x_injective.injOn)
+  apply himg
+  apply (Set.finite_Iio B).subset
+  rintro _ ⟨k, hk, rfl⟩
+  exact hk
+
+/-- Nichols Lemma 4.1 (Shannon–Sloane Theorem 6): every prime divides infinitely many terms. -/
+theorem prime_recurs (p : ℕ) (hp : p.Prime) : ∀ K, ∃ k ≥ K, p ∣ x k := by
+  by_contra hcon
+  simp only [not_forall, not_exists, not_and] at hcon
+  obtain ⟨K, hK⟩ := hcon
+  obtain ⟨M, hM⟩ := bound_terms K
+  set J := M + 1 with hJ
+  have hpJ : M < p ^ J := lt_of_lt_of_le (Nat.lt_succ_self M) (Nat.lt_pow_self hp.one_lt).le
+  apply not_frequently_bounded (p ^ (J + 1))
+  intro K'
+  obtain ⟨k, hk, Q, hQ, hQp, hQd, hQu⟩ := debut_exists (K + K') p
+  obtain ⟨b, hb, hbk, -, hbQ⟩ := debut_shape k Q hQ hQd hQu
+  refine ⟨k + 3, by omega, ?_⟩
+  have hp0 : ¬ p ∣ x k := hK k (by omega)
+  have hp1 : ¬ p ∣ x (k + 1) := hK (k + 1) (by omega)
+  have hp2 : ¬ p ∣ x (k + 2) := hK (k + 2) (by omega)
+  have hQk : ¬ Q ∣ x k := fun h => hQu ⟨_, x_mem k k le_rfl, h⟩
+  -- the term W = x (k+2)
+  obtain ⟨hWpos, -, hWg0, hWg1, r, hr, hrW, hrn⟩ := x_succ_adm (k + 1)
+  rw [getD1_succ] at hWg1
+  change 1 < Nat.gcd (x (k + 2)) (x (k + 1)) at hWg0
+  change ¬ r ∣ x (k + 1) at hrn
+  -- p * Q is admissible at W
+  have hadm : Adm (terms (k + 1)) (p * Q) := by
+    refine ⟨Nat.mul_pos hp.pos hQ.pos, ?_, ?_, ?_, p, hp, dvd_mul_right _ _, hp1⟩
+    · intro hm
+      rcases (mem_terms _ _).1 hm with h1 | ⟨j, hj, hjx⟩
+      · have := Nat.mul_le_mul hp.two_le hQ.two_le; omega
+      · rcases Nat.lt_or_ge j (k + 1) with hjk | hjk
+        · exact hQu ⟨x j, x_mem j k (by omega), hjx ▸ dvd_mul_left _ _⟩
+        · have : j = k + 1 := by omega
+          subst this
+          exact hp1 (hjx ▸ dvd_mul_right _ _)
+    · change 1 < Nat.gcd (p * Q) (x (k + 1))
+      have hd : Q ∣ Nat.gcd (p * Q) (x (k + 1)) := Nat.dvd_gcd (dvd_mul_left _ _) hQd
+      have := Nat.le_of_dvd (Nat.gcd_pos_of_pos_right _ (x_pos _)) hd
+      have := hQ.two_le; omega
+    · rw [getD1_succ]
+      exact Nat.Coprime.mul_left ((Nat.Prime.coprime_iff_not_dvd hp).mpr hp0)
+        ((Nat.Prime.coprime_iff_not_dvd hQ).mpr hQk)
+  have hWle : x (k + 2) ≤ p * Q := x_succ_le (k + 1) _ hadm
+  have hWne : x (k + 2) ≠ p * Q := fun h => hp2 (h ▸ dvd_mul_right _ _)
+  have hWlt : x (k + 2) < p * Q := lt_of_le_of_ne hWle hWne
+  -- Q ∣ W
+  obtain ⟨c, hc, hcd⟩ := Nat.exists_prime_and_dvd (ne_of_gt hWg0)
+  have hcW : c ∣ x (k + 2) := hcd.trans (Nat.gcd_dvd_left _ _)
+  have hc1 : c ∣ x (k + 1) := hcd.trans (Nat.gcd_dvd_right _ _)
+  have hbW : ¬ b ∣ x (k + 2) := by
+    intro h
+    have := Nat.dvd_gcd h hbk
+    rw [hWg1] at this
+    exact hb.one_lt.ne' (Nat.dvd_one.mp this)
+  have hQW : Q ∣ x (k + 2) := by
+    rw [hbQ] at hc1
+    rcases (Nat.Prime.dvd_mul hc).1 hc1 with h | h
+    · rw [(Nat.prime_dvd_prime_iff_eq hc hb).1 h] at hcW; exact absurd hcW hbW
+    · rwa [(Nat.prime_dvd_prime_iff_eq hc hQ).1 h] at hcW
+  obtain ⟨v, hv⟩ := hQW
+  have hvp : v < p := by
+    rw [hv] at hWlt
+    rw [mul_comm p Q] at hWlt
+    exact Nat.lt_of_mul_lt_mul_left hWlt
+  have hrQ : r ≠ Q := by rintro rfl; exact hrn (hbQ ▸ dvd_mul_left _ _)
+  have hrv : r ∣ v := by
+    rw [hv] at hrW
+    rcases (Nat.Prime.dvd_mul hr).1 hrW with h | h
+    · exact absurd ((Nat.prime_dvd_prime_iff_eq hr hQ).1 h) hrQ
+    · exact h
+  have hvpos : 0 < v := by
+    rcases Nat.eq_zero_or_pos v with h | h
+    · rw [h, mul_zero] at hv; have := x_pos (k + 2); omega
+    · exact h
+  have hv2 : 2 ≤ v := le_trans hr.two_le (Nat.le_of_dvd hvpos hrv)
+  have hbv : ¬ b ∣ v := fun h => hbW (hv ▸ Dvd.dvd.mul_left h Q)
+  have hQv : ¬ Q ∣ v := fun h => by have := Nat.le_of_dvd hvpos h; omega
+  -- the candidate m = p^J * v at C = x (k+3)
+  have hJpos : 0 < J := by omega
+  have hadm2 : Adm (terms (k + 2)) (p ^ J * v) := by
+    refine ⟨Nat.mul_pos (pow_pos hp.pos _) hvpos, ?_, ?_, ?_, p, hp,
+      dvd_mul_of_dvd_left (dvd_pow_self p hJpos.ne') _, hp2⟩
+    · intro hm
+      rcases (mem_terms _ _).1 hm with h1 | ⟨j, hj, hjx⟩
+      · have : 2 ≤ p ^ J * v := le_trans hv2 (Nat.le_mul_of_pos_left v (pow_pos hp.pos _))
+        omega
+      · have hpj : p ∣ x j := hjx ▸ dvd_mul_of_dvd_left (dvd_pow_self p hJpos.ne') _
+        rcases Nat.lt_or_ge j K with hjK | hjK
+        · have := hM _ (x_mem j K hjK.le)
+          have : p ^ J ≤ p ^ J * v := Nat.le_mul_of_pos_right _ hvpos
+          omega
+        · exact hK j hjK hpj
+    · change 1 < Nat.gcd (p ^ J * v) (x (k + 2))
+      have hd : v ∣ Nat.gcd (p ^ J * v) (x (k + 2)) :=
+        Nat.dvd_gcd (dvd_mul_left _ _) (hv ▸ dvd_mul_left _ _)
+      have := Nat.le_of_dvd (Nat.gcd_pos_of_pos_right _ (x_pos _)) hd
+      omega
+    · rw [getD1_succ, hbQ]
+      apply Nat.Coprime.mul_left
+      · apply Nat.Coprime.pow_left
+        rw [← hbQ]
+        exact (Nat.Prime.coprime_iff_not_dvd hp).mpr hp1
+      · exact Nat.Coprime.mul_right ((Nat.Prime.coprime_iff_not_dvd hb).mpr hbv).symm
+          ((Nat.Prime.coprime_iff_not_dvd hQ).mpr hQv).symm
+  have hC := x_succ_le (k + 2) _ hadm2
+  calc x (k + 3) ≤ p ^ J * v := hC
+    _ < p ^ J * p := Nat.mul_lt_mul_of_pos_left hvp (pow_pos hp.pos _)
+    _ = p ^ (J + 1) := (pow_succ p J).symm
+
+end OMA.S_oeis_a337276
+
+
+namespace OMA.S_oeis_a337276
+
+/-! ## Reduction: Nichols' episode-exclusion theorem (Thm 8.5) ⇒ surjectivity ⇒ A337276 -/
+
+/-- `y` is free of the prime support of `m`. -/
+def Free (m y : ℕ) : Prop := ∀ q, q.Prime → q ∣ m → ¬ q ∣ y
+
+/-- `m` occurs in the (corrected) Enots Wolley sequence. -/
+def Appears (m : ℕ) : Prop := ∃ k, m ∈ terms k
+
+/-- `m` has at least two distinct prime divisors. -/
+def TwoPrimes (m : ℕ) : Prop := ∃ p q, p.Prime ∧ q.Prime ∧ p ≠ q ∧ p ∣ m ∧ q ∣ m
+
+/-- **Named hypothesis** (Nichols, arXiv:2609.18054, Theorem 8.5, "episode exclusion after a
+¬Sat-cutoff", the analytic heart of the paper, proved there with the prime number theorem and
+Mertens' estimate). If an integer `m` with two distinct prime factors never occurs (so its exact
+support `T = P(m)` is not saturated), then only finitely many `T`-covered episodes begin, i.e.
+from some index on a `T`-free term is always followed by a `T`-free term. -/
+def EpisodeExclusion : Prop :=
+  ∀ m : ℕ, 0 < m → TwoPrimes m → ¬ Appears m →
+    ∃ N, ∀ k ≥ N, Free m (x k) → Free m (x (k + 1))
+
+/-- Nichols Lemma 9.1: under episode exclusion, an omitted `m` makes `P(m)` an eventual prime
+cover (every late term shares a prime with `m`). Uses `prime_recurs` (Lemma 4.1). -/
+theorem eventual_cover (hE : EpisodeExclusion) (m : ℕ) (hm : 0 < m) (h2 : TwoPrimes m)
+    (hna : ¬ Appears m) : ∃ N, ∀ k ≥ N, ¬ Free m (x k) := by
+  obtain ⟨N, hN⟩ := hE m hm h2 hna
+  obtain ⟨p, -, hp, -, -, hpm, -⟩ := h2
+  refine ⟨N, fun k0 hk0 hfree => ?_⟩
+  have hall : ∀ j, Free m (x (k0 + j)) := by
+    intro j
+    induction j with
+    | zero => simpa using hfree
+    | succ j ih => exact hN (k0 + j) (by omega) ih
+  obtain ⟨k, hk, hpk⟩ := prime_recurs p hp k0
+  have := hall (k - k0)
+  rw [show k0 + (k - k0) = k by omega] at this
+  exact this p hp hpm hpk
+
+lemma prime_dvd_two_primes {q r s : ℕ} (hq : q.Prime) (hr : r.Prime) (hs : s.Prime)
+    (h : q ∣ r * s) : q = r ∨ q = s := by
+  rcases (Nat.Prime.dvd_mul hq).1 h with h | h
+  · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hq hr).1 h)
+  · exact Or.inr ((Nat.prime_dvd_prime_iff_eq hq hs).1 h)
+
+/-- Nichols Theorem 1.1 (surjectivity onto integers with ≥ 2 distinct prime factors),
+conditional on `EpisodeExclusion`; includes Nichols Lemma 9.2 (disjoint eventual covers are
+impossible). -/
+theorem surjective_of_episodeExclusion (hE : EpisodeExclusion) (m : ℕ) (hm : 0 < m)
+    (h2 : TwoPrimes m) : Appears m := by
+  by_contra hna
+  obtain ⟨N, hN⟩ := eventual_cover hE m hm h2 hna
+  obtain ⟨M, hM⟩ := bound_terms N
+  obtain ⟨r, hr1, hr⟩ := Nat.exists_infinite_primes (M + m + 1)
+  obtain ⟨s, hs1, hs⟩ := Nat.exists_infinite_primes (r + 1)
+  have hrm : ¬ r ∣ m := fun h => by have := Nat.le_of_dvd hm h; omega
+  have hsm : ¬ s ∣ m := fun h => by have := Nat.le_of_dvd hm h; omega
+  have hrs_ge : r ≤ r * s := Nat.le_mul_of_pos_right r hs.pos
+  have hu2 : TwoPrimes (r * s) :=
+    ⟨r, s, hr, hs, by omega, dvd_mul_right _ _, dvd_mul_left _ _⟩
+  have hupos : 0 < r * s := Nat.mul_pos hr.pos hs.pos
+  have huna : ¬ Appears (r * s) := by
+    rintro ⟨k, hk⟩
+    rcases (mem_terms k _).1 hk with h1 | ⟨j, -, hj⟩
+    · have := hr.two_le; omega
+    · rcases Nat.lt_or_ge j N with hjN | hjN
+      · have := hM _ (x_mem j N hjN.le); omega
+      · apply hN j hjN
+        intro q hq hqm hqx
+        rw [← hj] at hqx
+        rcases prime_dvd_two_primes hq hr hs hqx with rfl | rfl
+        · exact hrm hqm
+        · exact hsm hqm
+  obtain ⟨N', hN'⟩ := eventual_cover hE (r * s) hupos hu2 huna
+  obtain ⟨k, hk, Q, hQ, hQB, hQd, hQu⟩ := debut_exists (N + N') (s + m)
+  obtain ⟨b, hb, -, -, hbQ⟩ := debut_shape k Q hQ hQd hQu
+  -- covered by P(m): the old prime b divides m
+  have hbm : b ∣ m := by
+    by_contra hbm
+    apply hN (k + 1) (by omega)
+    intro q hq hqm hqx
+    rw [hbQ] at hqx
+    rcases prime_dvd_two_primes hq hb hQ hqx with rfl | rfl
+    · exact hbm hqm
+    · have := Nat.le_of_dvd hm hqm; omega
+  -- covered by {r, s}: b ∈ {r, s}
+  apply hN' (k + 1) (by omega)
+  intro q hq hqu hqx
+  rw [hbQ] at hqx
+  rcases prime_dvd_two_primes hq hb hQ hqx with rfl | rfl
+  · rcases prime_dvd_two_primes hq hr hs hqu with rfl | rfl
+    · exact hrm hbm
+    · exact hsm hbm
+  · have := Nat.le_of_dvd hupos hqu
+    have : s ≤ s := le_rfl
+    rcases prime_dvd_two_primes hq hr hs hqu with h | h <;> omega
+
+lemma rev_getD (k j : ℕ) (h : j ≤ k) : (terms k).reverse.getD (j + 1) 0 = x j := by
+  induction k with
+  | zero =>
+    have : j = 0 := by omega
+    subst this; rfl
+  | succ k ih =>
+    have hlen : (terms k).reverse.length = k + 2 := by rw [List.length_reverse, length_terms]
+    rw [terms_succ, List.reverse_cons, ← x_succ]
+    rcases Nat.lt_or_ge j (k + 1) with hj | hj
+    · rw [← ih (by omega)]
+      simp only [List.getD_eq_getElem?_getD]
+      rw [List.getElem?_append_left (by omega)]
+    · have : j = k + 1 := by omega
+      subst this
+      simp only [List.getD_eq_getElem?_getD]
+      rw [List.getElem?_append_right (by omega), hlen]
+      simp
+
+/-- From an occurrence in some prefix to an OEIS index of `wolley`. -/
+lemma wolley_of_appears (m : ℕ) (h : Appears m) (h1 : m ≠ 1) : ∃ k, 1 ≤ k ∧ wolley k = m := by
+  obtain ⟨k, hk⟩ := h
+  rcases (mem_terms k m).1 hk with h | ⟨j, -, rfl⟩
+  · exact absurd h h1
+  · refine ⟨j + 2, by omega, ?_⟩
+    show (terms (j + 2)).reverse.getD (j + 2 - 1) 0 = x j
+    rw [show j + 2 - 1 = j + 1 by omega]
+    exact rev_getD (j + 2) j (by omega)
+
+/-- **Conditional A337276** (the corrected `main`): if Nichols' episode-exclusion theorem holds,
+then for every odd `n`, `2 n` occurs in the Enots Wolley sequence. -/
+theorem main_of_episodeExclusion (hE : EpisodeExclusion) :
+    ∀ n : ℕ, Odd n → ∃ k : ℕ, 1 ≤ k ∧ wolley k = 2 * n := by
+  intro n hn
+  have hn0 : 0 < n := hn.pos
+  rcases eq_or_ne n 1 with rfl | hn1
+  · exact ⟨2, by norm_num, rfl⟩
+  apply wolley_of_appears _ _ (by omega)
+  apply surjective_of_episodeExclusion hE _ (by omega)
+  obtain ⟨q, hq, hqn⟩ := Nat.exists_prime_and_dvd hn1
+  have hq2 : q ≠ 2 := by
+    rintro rfl
+    exact (Nat.not_even_iff_odd.mpr hn) (even_iff_two_dvd.mpr hqn)
+  exact ⟨2, q, Nat.prime_two, hq, hq2.symm, dvd_mul_right _ _, Dvd.dvd.mul_left hqn 2⟩
+
+end OMA.S_oeis_a337276
+
+
+namespace OMA.S_oeis_a337276
+
+example (hE : EpisodeExclusion) :
+    ∀ n : ℕ, Odd n → ∃ k : ℕ, 1 ≤ k ∧ wolley k = 2 * n := main_of_episodeExclusion hE
+
+/-! ## Elementary lemmas of Nichols §2.1–2.4 (cutoff, full-return rule, episode grammar) -/
+
+/-- `y` contains every prime of `m` (`P(m)`-full). -/
+def Full (m y : ℕ) : Prop := ∀ q, q.Prime → q ∣ m → q ∣ y
+
+/-- Nichols Lemma 2.2 / 2.7(3): an omitted `m` is admissible only finitely often
+(each such selection is a distinct smaller value). -/
+theorem cutoff_exists (m : ℕ) (hna : ¬ Appears m) : ∃ n0, ∀ k ≥ n0, ¬ Adm (terms k) m := by
+  by_contra h
+  simp only [not_exists, not_forall, not_not] at h
+  apply not_frequently_bounded m
+  intro K
+  obtain ⟨k, hk, hadm⟩ := h K
+  refine ⟨k + 1, by omega, lt_of_le_of_ne (x_succ_le k m hadm) ?_⟩
+  intro he
+  exact hna ⟨k + 1, he ▸ x_mem (k + 1) (k + 1) le_rfl⟩
+
+lemma coprime_of_free {m y : ℕ} (h : Free m y) : Nat.Coprime m y :=
+  Nat.coprime_of_dvd fun q hq hqm hqy => h q hq hqm hqy
+
+/-- Nichols Lemma 2.11 (full-return rule): after a cutoff for an omitted `m`, a covered term
+that follows a `P(m)`-free term is `P(m)`-full. -/
+theorem full_return (m : ℕ) (hm : 0 < m) (hna : ¬ Appears m) (n0 : ℕ)
+    (hcut : ∀ k ≥ n0, ¬ Adm (terms k) m) (k : ℕ) (hk : n0 ≤ k + 1)
+    (hfree : Free m (x k)) (hcov : ¬ Free m (x (k + 1))) : Full m (x (k + 1)) := by
+  by_contra hnf
+  apply hcut (k + 1) hk
+  simp only [Free, not_forall, not_not] at hcov
+  obtain ⟨q, hq, hqm, hqx⟩ := hcov
+  simp only [Full, not_forall] at hnf
+  obtain ⟨t, ht, htm, htx⟩ := hnf
+  refine ⟨hm, fun h => hna ⟨k + 1, h⟩, ?_, ?_, t, ht, htm, htx⟩
+  · change 1 < Nat.gcd m (x (k + 1))
+    have := Nat.le_of_dvd (Nat.gcd_pos_of_pos_left _ hm) (Nat.dvd_gcd hqm hqx)
+    have := hq.two_le; omega
+  · rw [getD1_succ]; exact coprime_of_free hfree
+
+/-- Lag-two disjointness: the term two after a `P(m)`-full term is `P(m)`-free. -/
+theorem free_after_full (m k : ℕ) (hfull : Full m (x (k + 1))) : Free m (x (k + 3)) := by
+  intro q hq hqm hqx
+  obtain ⟨-, -, -, hg1, -⟩ := x_succ_adm (k + 2)
+  rw [getD1_succ] at hg1
+  have := Nat.dvd_gcd hqx (hfull q hq hqm)
+  rw [hg1] at this
+  exact hq.one_lt.ne' (Nat.dvd_one.mp this)
+
+/-- Nichols Corollary 2.12 (episode grammar): after a cutoff, a covered episode starts with a
+full term and has length at most two; in particular a proper term right after the start is
+preceded by a full term. -/
+theorem episode_grammar (m : ℕ) (hm : 0 < m) (hna : ¬ Appears m) (n0 : ℕ)
+    (hcut : ∀ k ≥ n0, ¬ Adm (terms k) m) (k : ℕ) (hk : n0 ≤ k + 1)
+    (hfree : Free m (x k)) (hcov : ¬ Free m (x (k + 1))) :
+    Full m (x (k + 1)) ∧ Free m (x (k + 3)) :=
+  let h := full_return m hm hna n0 hcut k hk hfree hcov
+  ⟨h, free_after_full m k h⟩
+
+/-- **Weaker named hypothesis**: for an omitted `m` with two distinct prime factors, only
+finitely many times does a `P(m)`-free term get followed by a `P(m)`-full term ("full starts").
+This is exactly what Nichols' weighted prime-exchange argument (§§4.2–8) rules out. -/
+def FullStartFinite : Prop :=
+  ∀ m : ℕ, 0 < m → TwoPrimes m → ¬ Appears m →
+    ∃ N, ∀ k ≥ N, Free m (x k) → ¬ Full m (x (k + 1))
+
+theorem episodeExclusion_of_fullStartFinite (h : FullStartFinite) : EpisodeExclusion := by
+  intro m hm h2 hna
+  obtain ⟨n0, hcut⟩ := cutoff_exists m hna
+  obtain ⟨N, hN⟩ := h m hm h2 hna
+  refine ⟨N + n0, fun k hk hfree => ?_⟩
+  by_contra hcov
+  exact hN k (by omega) hfree (full_return m hm hna n0 hcut k (by omega) hfree hcov)
+
+/-- Conditional A337276 from the weaker hypothesis. -/
+theorem main_of_fullStartFinite (h : FullStartFinite) :
+    ∀ n : ℕ, Odd n → ∃ k : ℕ, 1 ≤ k ∧ wolley k = 2 * n :=
+  main_of_episodeExclusion (episodeExclusion_of_fullStartFinite h)
+
+end OMA.S_oeis_a337276
+
+
+namespace OMA.S_oeis_a337276
+
+open Classical in
+/-- `cnt P N` = number of indices `i ≤ N` with `P i`. -/
+noncomputable def cnt (P : ℕ → Prop) : ℕ → ℕ
+  | 0 => if P 0 then 1 else 0
+  | N + 1 => cnt P N + if P (N + 1) then 1 else 0
+
+open Classical in
+lemma cnt_eq_card (P : ℕ → Prop) (N : ℕ) :
+    cnt P N = ((Finset.range (N + 1)).filter P).card := by
+  induction N with
+  | zero => by_cases h : P 0 <;> simp [cnt, h, Finset.filter_singleton]
+  | succ N ih =>
+    rw [cnt, ih, Finset.range_add_one (n := N + 1), Finset.filter_insert]
+    by_cases h : P (N + 1)
+    · rw [if_pos h, if_pos h, Finset.card_insert_of_notMem (by simp)]
+    · rw [if_neg h, if_neg h]; rfl
+
+lemma cnt_mono (P : ℕ → Prop) {a b : ℕ} (h : a ≤ b) : cnt P a ≤ cnt P b := by
+  induction h with
+  | refl => exact le_rfl
+  | step _ ih => exact le_trans ih (by rw [cnt]; omega)
+
+/-- `y` is `P(m)`-proper: shares some but not all primes of `m`. -/
+def Proper (m y : ℕ) : Prop := ¬ Free m y ∧ ¬ Full m y
+
+/-- `F_N` and `P_N` of Nichols (Definition 2.9), counted over `x 0, …, x N`. -/
+noncomputable def Fcount (m N : ℕ) : ℕ := cnt (fun i => Full m (x i)) N
+noncomputable def Pcount (m N : ℕ) : ℕ := cnt (fun i => Proper m (x i)) N
+
+/-- Lag-two disjointness, general index. -/
+theorem free_two_after_full (m N : ℕ) (hfull : Full m (x N)) : Free m (x (N + 2)) := by
+  intro q hq hqm hqx
+  obtain ⟨-, -, -, hg1, -⟩ := x_succ_adm (N + 1)
+  rw [getD1_succ] at hg1
+  have := Nat.dvd_gcd hqx (hfull q hq hqm)
+  rw [hg1] at this
+  exact hq.one_lt.ne' (Nat.dvd_one.mp this)
+
+/-- Corollary 2.12, run form: after a free term at index `j ≥ n0`, the predecessor of any covered
+term is free or full. -/
+theorem pred_free_or_full (m : ℕ) (hm : 0 < m) (hna : ¬ Appears m) (n0 : ℕ)
+    (hcut : ∀ k ≥ n0, ¬ Adm (terms k) m) (j : ℕ) (hj : n0 ≤ j) (hfj : Free m (x j)) :
+    ∀ N ≥ j, ¬ Free m (x (N + 1)) → Free m (x N) ∨ Full m (x N) := by
+  intro N hN
+  induction N, hN using Nat.le_induction with
+  | base => intro _; exact Or.inl hfj
+  | succ N hN ih =>
+    intro hcov
+    by_cases hf : Free m (x (N + 1))
+    · exact Or.inl hf
+    · rcases ih hf with h | h
+      · exact Or.inr (full_return m hm hna n0 hcut N (by omega) h hf)
+      · exact absurd (free_two_after_full m N h) hcov
+
+/-- Every proper term after such a free term is immediately preceded by a full term. -/
+theorem proper_pred_full (m : ℕ) (hm : 0 < m) (hna : ¬ Appears m) (n0 : ℕ)
+    (hcut : ∀ k ≥ n0, ¬ Adm (terms k) m) (j : ℕ) (hj : n0 ≤ j) (hfj : Free m (x j))
+    (N : ℕ) (hN : j ≤ N) (hp : Proper m (x (N + 1))) : Full m (x N) := by
+  rcases pred_free_or_full m hm hna n0 hcut j hj hfj N hN hp.1 with h | h
+  · exact absurd (full_return m hm hna n0 hcut N (by omega) h hp.1) hp.2
+  · exact h
+
+/-- Nichols (3.1): after a cutoff, `P_N ≤ F_N + C₀`. -/
+theorem proper_le_full_add (m : ℕ) (hm : 0 < m) (hna : ¬ Appears m) (n0 : ℕ)
+    (hcut : ∀ k ≥ n0, ¬ Adm (terms k) m) (j : ℕ) (hj : n0 ≤ j) (hfj : Free m (x j)) :
+    ∀ N, Pcount m N ≤ Fcount m N + (Pcount m j + 1) := by
+  classical
+  have key : ∀ N ≥ j, Pcount m N + (if Full m (x N) then 1 else 0) ≤
+      Fcount m N + (Pcount m j + 1) := by
+    intro N hN
+    induction N, hN using Nat.le_induction with
+    | base => split_ifs <;> omega
+    | succ N hN ih =>
+      have hP : Pcount m (N + 1) = Pcount m N + if Proper m (x (N + 1)) then 1 else 0 := rfl
+      have hF : Fcount m (N + 1) = Fcount m N + if Full m (x (N + 1)) then 1 else 0 := rfl
+      rw [hP, hF]
+      by_cases hpr : Proper m (x (N + 1))
+      · have hfN := proper_pred_full m hm hna n0 hcut j hj hfj N hN hpr
+        rw [if_pos hfN] at ih
+        simp only [if_pos hpr, if_neg hpr.2]
+        omega
+      · rw [if_neg hpr]
+        split_ifs at ih ⊢ <;> omega
+  intro N
+  rcases Nat.lt_or_ge N j with h | h
+  · have := cnt_mono (fun i => Proper m (x i)) h.le
+    change Pcount m N ≤ Pcount m j at this
+    omega
+  · have := key N h
+    split_ifs at this <;> omega
+
+/-- **Counting hypothesis** (what Nichols §§4.2–8 prove analytically, (8.6) with δ_T > 0 together
+with F_N → ∞ from Lemma 5.4): for an omitted `m` with two distinct prime factors, if
+`P(m)`-full starts (a free term followed by a full term) recur forever, then the number of
+`P(m)`-proper terms eventually exceeds the number of `P(m)`-full terms by any constant. -/
+def ProperExcess : Prop :=
+  ∀ m : ℕ, 0 < m → TwoPrimes m → ¬ Appears m →
+    (∀ K, ∃ k ≥ K, Free m (x k) ∧ Full m (x (k + 1))) →
+    ∀ C, ∃ N, Fcount m N + C < Pcount m N
+
+theorem fullStartFinite_of_properExcess (h : ProperExcess) : FullStartFinite := by
+  intro m hm h2 hna
+  by_contra hcon
+  simp only [not_exists, not_forall, not_not] at hcon
+  have hinf : ∀ K, ∃ k ≥ K, Free m (x k) ∧ Full m (x (k + 1)) := by
+    intro K
+    obtain ⟨k, hk, hf, hfull⟩ := hcon K
+    exact ⟨k, hk, hf, hfull⟩
+  obtain ⟨n0, hcut⟩ := cutoff_exists m hna
+  obtain ⟨j, hj, hfj, -⟩ := hinf n0
+  obtain ⟨N, hN⟩ := h m hm h2 hna hinf (Pcount m j + 1)
+  have := proper_le_full_add m hm hna n0 hcut j hj hfj N
+  omega
+
+/-- **Conditional A337276 from the counting hypothesis alone.** -/
+theorem main_of_properExcess (h : ProperExcess) :
+    ∀ n : ℕ, Odd n → ∃ k : ℕ, 1 ≤ k ∧ wolley k = 2 * n :=
+  main_of_fullStartFinite (fullStartFinite_of_properExcess h)
+
+end OMA.S_oeis_a337276
+
+
+namespace OMA.S_oeis_a337276
+
+/-- Downward `p`-rescaling (Nichols Def. 4.2 / Lemma 4.3, the case used in Lemma 5.1): if
+`p * h < f` and `f` is not of the form `p^(i+1) * h`, there is `i ≥ 1` with
+`p^i * h < f < p * (p^i * h)`. -/
+lemma rescale_down (p h f : ℕ) (hp : p.Prime) (hh : 0 < h) (hph : p * h < f)
+    (hne : ∀ i, f ≠ p ^ (i + 1) * h) : ∃ i, 1 ≤ i ∧ p ^ i * h < f ∧ f < p * (p ^ i * h) := by
+  classical
+  have h1 : (fun i => p ^ i * h < f) 1 := by simpa using hph
+  have hf1 : 1 ≤ f := by omega
+  have hi1 := Nat.le_findGreatest (P := fun i => p ^ i * h < f) hf1 h1
+  have hspec := Nat.findGreatest_spec (P := fun i => p ^ i * h < f) hf1 h1
+  have hgr : ∀ k, Nat.findGreatest (fun i => p ^ i * h < f) f < k → k ≤ f → ¬ p ^ k * h < f :=
+    fun k hk hkf => Nat.findGreatest_is_greatest (P := fun i => p ^ i * h < f) hk hkf
+  have hfle := Nat.findGreatest_le (P := fun i => p ^ i * h < f) f
+  generalize Nat.findGreatest (fun i => p ^ i * h < f) f = i at hi1 hspec hgr hfle
+  refine ⟨i, hi1, hspec, ?_⟩
+  have hnext : ¬ p ^ (i + 1) * h < f := by
+    by_cases hif : i + 1 ≤ f
+    · exact hgr (i + 1) (Nat.lt_succ_self i) hif
+    · intro _
+      have hif' : i = f := by omega
+      have hlt : i < p ^ i := Nat.lt_pow_self hp.one_lt
+      have : p ^ i ≤ p ^ i * h := Nat.le_mul_of_pos_right _ hh
+      omega
+  have := hne i
+  rw [pow_succ, mul_comm (p ^ i) p, mul_assoc] at hnext this
+  omega
+
+/-- **Nichols Lemma 5.1 (near-height proper replacement).** Let `p ≠ q` be primes dividing `m`.
+If `f = x (k+2)` is `P(m)`-full and its predecessor `x (k+1)` is `P(m)`-free or `P(m)`-full,
+then some earlier term `w = x j` (`j ≤ k+1`) is `P(m)`-proper with `f < p * w` and `w < f`. -/
+theorem near_height_replacement (m p q : ℕ) (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q)
+    (hpm : p ∣ m) (hqm : q ∣ m) (k : ℕ) (hf : Full m (x (k + 2)))
+    (hB : Free m (x (k + 1)) ∨ Full m (x (k + 1))) :
+    ∃ j ≤ k + 1, Proper m (x j) ∧ x (k + 2) < p * x j ∧ x j < x (k + 2) := by
+  obtain ⟨hfpos, -, hg0, hg1, r, hr, hrf, hrn⟩ := x_succ_adm (k + 1)
+  rw [getD1_succ] at hg1
+  change 1 < Nat.gcd (x (k + 2)) (x (k + 1)) at hg0
+  change ¬ r ∣ x (k + 1) at hrn
+  have hnotA : ∀ t, t.Prime → t ∣ x (k + 2) → ¬ t ∣ x k := by
+    intro t ht htf htA
+    have := Nat.dvd_gcd htf htA
+    rw [hg1] at this
+    exact ht.one_lt.ne' (Nat.dvd_one.mp this)
+  -- protected outside prime h
+  obtain ⟨h, hh, hhf, hhT, hhB⟩ : ∃ h, h.Prime ∧ h ∣ x (k + 2) ∧ ¬ h ∣ m ∧
+      ((Free m (x (k + 1)) ∧ h ∣ x (k + 1)) ∨ (Full m (x (k + 1)) ∧ ¬ h ∣ x (k + 1))) := by
+    rcases hB with hfr | hfu
+    · obtain ⟨h, hh, hhd⟩ := Nat.exists_prime_and_dvd (ne_of_gt hg0)
+      have hB' : h ∣ x (k + 1) := hhd.trans (Nat.gcd_dvd_right _ _)
+      exact ⟨h, hh, hhd.trans (Nat.gcd_dvd_left _ _), fun hm => hfr h hh hm hB',
+        Or.inl ⟨hfr, hB'⟩⟩
+    · exact ⟨r, hr, hrf, fun hm => hrn (hfu r hr hm), Or.inr ⟨hfu, hrn⟩⟩
+  have hhp : h ≠ p := by rintro rfl; exact hhT hpm
+  have hhq : h ≠ q := by rintro rfl; exact hhT hqm
+  have hpf := hf p hp hpm
+  have hqf := hf q hq hqm
+  -- p * q * h ∣ f, so p * h < f
+  have hcop1 : Nat.Coprime p q := (Nat.coprime_primes hp hq).mpr hpq
+  have hpqf : p * q ∣ x (k + 2) := Nat.Coprime.mul_dvd_of_dvd_of_dvd hcop1 hpf hqf
+  have hcop2 : Nat.Coprime (p * q) h :=
+    Nat.Coprime.mul ((Nat.coprime_primes hp hh).mpr hhp.symm) ((Nat.coprime_primes hq hh).mpr hhq.symm)
+  have hpqhf : p * q * h ∣ x (k + 2) := Nat.Coprime.mul_dvd_of_dvd_of_dvd hcop2 hpqf hhf
+  have hle := Nat.le_of_dvd hfpos hpqhf
+  have hph : p * h < x (k + 2) := by
+    have : p * h * 2 ≤ p * h * q := Nat.mul_le_mul_left _ hq.two_le
+    have : 0 < p * h := Nat.mul_pos hp.pos hh.pos
+    nlinarith [mul_comm q h, mul_assoc p q h, mul_assoc p h q]
+  have hne : ∀ i, x (k + 2) ≠ p ^ (i + 1) * h := by
+    intro i he
+    rw [he] at hqf
+    rcases (Nat.Prime.dvd_mul hq).1 hqf with h1 | h1
+    · exact hpq ((Nat.prime_dvd_prime_iff_eq hq hp).1 (hq.dvd_of_dvd_pow h1)).symm
+    · exact hhq ((Nat.prime_dvd_prime_iff_eq hq hh).1 h1).symm
+  obtain ⟨i, hi1, hwlt, hwgt⟩ := rescale_down p h _ hp hh.pos hph hne
+  set w := p ^ i * h with hw
+  have hpw : p ∣ w := dvd_mul_of_dvd_left (dvd_pow_self p (by omega)) _
+  have hhw : h ∣ w := dvd_mul_left _ _
+  have hwpos : 0 < w := Nat.mul_pos (pow_pos hp.pos _) hh.pos
+  -- w is not new (otherwise it would be a smaller admissible candidate)
+  have hmem : w ∈ terms (k + 1) := by
+    by_contra hnm
+    have hadm : Adm (terms (k + 1)) w := by
+      refine ⟨hwpos, hnm, ?_, ?_, ?_⟩
+      · change 1 < Nat.gcd w (x (k + 1))
+        rcases hhB with ⟨-, hd⟩ | ⟨hfu, -⟩
+        · have := Nat.le_of_dvd (Nat.gcd_pos_of_pos_left _ hwpos) (Nat.dvd_gcd hhw hd)
+          have := hh.two_le; omega
+        · have := Nat.le_of_dvd (Nat.gcd_pos_of_pos_left _ hwpos) (Nat.dvd_gcd hpw (hfu p hp hpm))
+          have := hp.two_le; omega
+      · rw [getD1_succ]
+        exact Nat.Coprime.mul (Nat.Coprime.pow_left _
+          ((Nat.Prime.coprime_iff_not_dvd hp).mpr (hnotA p hp hpf)))
+          ((Nat.Prime.coprime_iff_not_dvd hh).mpr (hnotA h hh hhf))
+      · rcases hhB with ⟨hfr, -⟩ | ⟨-, hnd⟩
+        · exact ⟨p, hp, hpw, hfr p hp hpm⟩
+        · exact ⟨h, hh, hhw, hnd⟩
+    have := x_succ_le (k + 1) w hadm
+    change x (k + 2) ≤ w at this
+    omega
+  rcases (mem_terms _ _).1 hmem with h1 | ⟨j, hj, hjw⟩
+  · have := Nat.le_of_dvd hwpos hpw; have := hp.two_le
+    have := Nat.le_of_dvd hwpos hhw; have := hh.two_le
+    have : p * h ≤ w := by
+      rw [hw]
+      exact Nat.mul_le_mul_right _ (by
+        calc p = p ^ 1 := (pow_one p).symm
+          _ ≤ p ^ i := Nat.pow_le_pow_right hp.pos hi1)
+    nlinarith
+  refine ⟨j, hj, ⟨fun hfr => hfr p hp hpm (hjw ▸ hpw), fun hfu => ?_⟩, hjw ▸ hwgt, hjw ▸ hwlt⟩
+  have hqw : q ∣ w := hjw ▸ hfu q hq hqm
+  rcases (Nat.Prime.dvd_mul hq).1 hqw with h1 | h1
+  · exact hpq ((Nat.prime_dvd_prime_iff_eq hq hp).1 (hq.dvd_of_dvd_pow h1)).symm
+  · exact hhq ((Nat.prime_dvd_prime_iff_eq hq hh).1 h1).symm
+
+/-- **Nichols Corollary 5.2, first part (5.1)**: after a cutoff and a free term at `j ≥ n0`, every
+later full term `f` lies below `p` times some earlier proper value. -/
+theorem full_envelope (m p q : ℕ) (hm : 0 < m) (hna : ¬ Appears m) (hp : p.Prime) (hq : q.Prime)
+    (hpq : p ≠ q) (hpm : p ∣ m) (hqm : q ∣ m) (n0 : ℕ) (hcut : ∀ k ≥ n0, ¬ Adm (terms k) m)
+    (j : ℕ) (hj : n0 ≤ j) (hfj : Free m (x j)) (k : ℕ) (hk : j ≤ k + 1)
+    (hf : Full m (x (k + 2))) : ∃ i ≤ k + 1, Proper m (x i) ∧ x (k + 2) < p * x i := by
+  have hcov : ¬ Free m (x (k + 2)) := fun hfr => hfr p hp hpm (hf p hp hpm)
+  have hB := pred_free_or_full m hm hna n0 hcut j hj hfj (k + 1) hk hcov
+  obtain ⟨i, hi, hpr, hlt, -⟩ := near_height_replacement m p q hp hq hpq hpm hqm k hf hB
+  exact ⟨i, hi, hpr, hlt⟩
+
+/-- **Nichols Corollary 5.2, second part**: if full starts recur forever, proper values are
+unbounded (so there are arbitrarily large proper records). -/
+theorem proper_unbounded (m p q : ℕ) (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q)
+    (hpm : p ∣ m) (hqm : q ∣ m) (hinf : ∀ K, ∃ k ≥ K, Free m (x k) ∧ Full m (x (k + 1))) :
+    ∀ B, ∃ i, Proper m (x i) ∧ B < x i := by
+  intro B
+  have : ∃ k, Free m (x (k + 1)) ∧ Full m (x (k + 2)) ∧ p * B < x (k + 2) := by
+    by_contra hc
+    simp only [not_exists, not_and, not_lt] at hc
+    apply not_frequently_bounded (p * B + 1)
+    intro K
+    obtain ⟨k, hk, hfr, hfu⟩ := hinf (K + 1)
+    obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
+    exact ⟨k' + 2, by omega, by have := hc k' hfr hfu; omega⟩
+  obtain ⟨k, hfr, hfu, hbig⟩ := this
+  obtain ⟨i, -, hpr, hlt, -⟩ := near_height_replacement m p q hp hq hpq hpm hqm k hfu (Or.inl hfr)
+  refine ⟨i, hpr, ?_⟩
+  by_contra hle
+  have : p * x i ≤ p * B := Nat.mul_le_mul_left _ (by omega)
+  omega
+
+end OMA.S_oeis_a337276
+
+
+#print axioms OMA.S_oeis_a337276.terms_succ_spec
+#print axioms OMA.S_oeis_a337276.every_prime_seen
+#print axioms OMA.S_oeis_a337276.debut_shape
+#print axioms OMA.S_oeis_a337276.debut_exists
+#print axioms OMA.S_oeis_a337276.prime_recurs
+#print axioms OMA.S_oeis_a337276.eventual_cover
+#print axioms OMA.S_oeis_a337276.surjective_of_episodeExclusion
+#print axioms OMA.S_oeis_a337276.main_of_episodeExclusion
+#print axioms OMA.S_oeis_a337276.cutoff_exists
+#print axioms OMA.S_oeis_a337276.full_return
+#print axioms OMA.S_oeis_a337276.episode_grammar
+#print axioms OMA.S_oeis_a337276.episodeExclusion_of_fullStartFinite
+#print axioms OMA.S_oeis_a337276.main_of_fullStartFinite
+#print axioms OMA.S_oeis_a337276.cnt_eq_card
+#print axioms OMA.S_oeis_a337276.proper_le_full_add
+#print axioms OMA.S_oeis_a337276.fullStartFinite_of_properExcess
+#print axioms OMA.S_oeis_a337276.main_of_properExcess
+#print axioms OMA.S_oeis_a337276.near_height_replacement
+#print axioms OMA.S_oeis_a337276.full_envelope
+#print axioms OMA.S_oeis_a337276.proper_unbounded

@@ -1140,7 +1140,7 @@ end A108866Core
 #print axioms A108866Core.H1stmt_iff_W5
 #print axioms A108866Core.R1H1_of_W5
 
-/-! Links to the exact upstream hypotheses (merged reductions R1 and R2 on lefttosolve2/open-math-agents main). -/
+/- Links to the exact upstream hypotheses (merged reductions R1 and R2 on lefttosolve2/open-math-agents main). -/
 
 theorem upstream_R2_H1_iff_W5 : OMA.R_OeisA108866_conjecture_R2.H1 ↔ A108866Core.W5 :=
   (Iff.rfl : OMA.R_OeisA108866_conjecture_R2.H1 ↔ A108866Core.H1stmt).trans A108866Core.H1stmt_iff_W5
@@ -1181,3 +1181,104 @@ theorem upstream_R1_H2_of_C3
       (fun h => absurd (Nat.le_of_dvd (by omega) h) (by omega)) (by norm_num) hd')
 
 #print axioms upstream_R1_H2_of_C3
+
+/- ## The cube-cofactor condition CC, R1.H3, R2.H2 and the full conjecture -/
+
+/-- CC: for no prime `p > 3` and no `m > 1` with `p ∤ m` does `p^3` divide the numerator of `F(m)`. -/
+def CC : Prop := ∀ p m : ℕ, p.Prime → 3 < p → 1 < m → ¬ p ∣ m →
+  ¬ p ^ 3 ∣ (OeisA108866.ratExpression m).num.natAbs
+
+/-- If `n^2` divides the numerator of `F(n)` and `p > 3` is a prime factor of `n`, then `p^3` divides
+the numerator of `F` at the `p`-free part of `n` (kumagi's `cofactor_obstruction`). -/
+theorem cube_of_pass (n p : ℕ) [hp : Fact p.Prime] (hp3 : 3 < p) (hn : 0 < n) (hpn : p ∣ n)
+    (h : ((n : ℤ) ^ 2) ∣ (OeisA108866.ratExpression n).num) :
+    p ^ 3 ∣ (OeisA108866.ratExpression (n / p ^ (n.factorization p))).num.natAbs := by
+  have hnm : n / p ^ (n.factorization p) * p ^ (n.factorization p) = n := by
+    rw [mul_comm]; exact Nat.ordProj_mul_ordCompl_eq_self n p
+  have he : 0 < n.factorization p := hp.out.factorization_pos_of_dvd hn.ne' hpn
+  have hm0 : 0 < n / p ^ (n.factorization p) := Nat.ordCompl_pos p hn.ne'
+  have hpm : ¬ p ∣ n / p ^ (n.factorization p) := Nat.not_dvd_ordCompl hp.out hn.ne'
+  have hdiv : p ^ (2 * n.factorization p) ∣
+      (OeisA108866.ratExpression (n / p ^ (n.factorization p) * p ^ (n.factorization p))).num.natAbs := by
+    rw [hnm]
+    have h1 := Int.natAbs_dvd_natAbs.mpr h
+    rw [Int.natAbs_pow, Int.natAbs_natCast] at h1
+    refine dvd_trans ?_ h1
+    rw [mul_comm, pow_mul]
+    exact pow_dvd_pow_of_dvd (Nat.ordProj_dvd n p) 2
+  exact A108866Core.cofactor_obstruction p _ _ hp3 hm0 hpm he hdiv
+
+theorem gt3_of_not23 {p n : ℕ} (hp : p.Prime) (hpn : p ∣ n) (h2 : ¬ 2 ∣ n) (h3 : ¬ 3 ∣ n) : 3 < p := by
+  have := hp.two_le
+  by_contra hc
+  interval_cases p
+  · exact h2 hpn
+  · exact h3 hpn
+
+/-- CC implies the exact upstream step R1.H3. -/
+theorem upstream_R1_H3_of_CC (hC : CC) : OMA.R_OeisA108866_conjecture_R1.H3 := by
+  unfold OMA.R_OeisA108866_conjecture_R1.H3
+  intro leadingSum digitTest clean passes primePower remaining n hn hnp hrem _ hpass
+  have h2 : ¬ 2 ∣ n := hrem.1
+  have h3 : ¬ 3 ∣ n := hrem.2.1
+  have hpp : ¬ primePower n := hrem.2.2.1
+  have hn1 : n ≠ 1 := by omega
+  set p := n.minFac with hpdef
+  have hp : p.Prime := Nat.minFac_prime hn1
+  have hpn : p ∣ n := Nat.minFac_dvd n
+  have hp3 : 3 < p := gt3_of_not23 hp hpn h2 h3
+  have : Fact p.Prime := ⟨hp⟩
+  have hd : ((n : ℤ) ^ 2) ∣ (OeisA108866.ratExpression n).num := Int.modEq_zero_iff_dvd.mp hpass
+  have hcube := cube_of_pass n p hp3 (by omega) hpn hd
+  have hm1 : 1 < n / p ^ (n.factorization p) := by
+    have hm0 : 0 < n / p ^ (n.factorization p) := Nat.ordCompl_pos p (by omega)
+    by_contra hle
+    have hm : n / p ^ (n.factorization p) = 1 := by omega
+    have hnpe : p ^ (n.factorization p) = n := by
+      have := Nat.ordProj_mul_ordCompl_eq_self n p
+      rw [hm, mul_one] at this; exact this
+    rcases Nat.lt_or_ge (n.factorization p) 2 with he | he
+    · have he1 : n.factorization p = 1 := by
+        have := hp.factorization_pos_of_dvd (by omega) hpn; omega
+      rw [he1, pow_one] at hnpe
+      exact hnp (hnpe ▸ hp)
+    · exact hpp ⟨p, n.factorization p, hp, he, hnpe.symm⟩
+  exact hC p _ hp hp3 hm1 (Nat.not_dvd_ordCompl hp (by omega)) hcube
+
+/-- CC implies the exact upstream step R2.H2. -/
+theorem upstream_R2_H2_of_CC (hC : CC) : OMA.R_OeisA108866_conjecture_R2.H2 := by
+  unfold OMA.R_OeisA108866_conjecture_R2.H2
+  intro n hn h2 h3 hpq _ hd
+  obtain ⟨p, q, hp, hq, hne, hpn, hqn⟩ := hpq
+  have hp3 : 3 < p := gt3_of_not23 hp hpn h2 h3
+  have : Fact p.Prime := ⟨hp⟩
+  have hcube := cube_of_pass n p hp3 (by omega) hpn hd
+  have hqm : q ∣ n / p ^ (n.factorization p) := by
+    have hcop : Nat.Coprime q (p ^ (n.factorization p)) :=
+      Nat.Coprime.pow_right _ ((Nat.coprime_primes hq hp).mpr (Ne.symm hne))
+    have hn' := Nat.ordProj_mul_ordCompl_eq_self n p
+    rw [← hn'] at hqn
+    exact hcop.dvd_of_dvd_mul_left hqn
+  have hm0 : 0 < n / p ^ (n.factorization p) := Nat.ordCompl_pos p (by omega)
+  have hm1 : 1 < n / p ^ (n.factorization p) := lt_of_lt_of_le hq.one_lt (Nat.le_of_dvd hm0 hqm)
+  exact hC p _ hp hp3 hm1 (Nat.not_dvd_ordCompl hp (by omega)) hcube
+
+/-- CC implies C3 (the condition used for R1.H2). -/
+theorem C3_of_CC (hC : CC) :
+    ∀ p m : ℕ, p.Prime → 3 < p → 1 < m → m < p → ¬ p ^ 3 ∣ (OeisA108866.ratExpression m).num.natAbs :=
+  fun p m hp hp3 hm1 hmp => hC p m hp hp3 hm1 (fun h => absurd (Nat.le_of_dvd (by omega) h) (by omega))
+
+/-- The full A108866 conjecture follows from the two named prime conditions W5 and CC
+(through the merged reduction R1, whose `main` is proved upstream). -/
+theorem conjecture_of_W5_CC (hW : A108866Core.W5) (hC : CC) : type_of% @OeisA108866.conjecture :=
+  OMA.R_OeisA108866_conjecture_R1.main (upstream_R1_H1_of_W5 hW)
+    (upstream_R1_H2_of_C3 (C3_of_CC hC)) (upstream_R1_H3_of_CC hC)
+
+/-- Same conclusion through reduction R2. -/
+theorem conjecture_of_W5_CC' (hW : A108866Core.W5) (hC : CC) : type_of% @OeisA108866.conjecture :=
+  OMA.R_OeisA108866_conjecture_R2.main (upstream_R2_H1_iff_W5.mpr hW) (upstream_R2_H2_of_CC hC)
+
+#print axioms upstream_R1_H3_of_CC
+#print axioms upstream_R2_H2_of_CC
+#print axioms conjecture_of_W5_CC
+#print axioms conjecture_of_W5_CC'

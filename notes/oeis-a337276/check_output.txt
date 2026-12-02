@@ -62,3 +62,4 @@ warning: mathlib: repository '/workspace/lefttosolve/fc/.lake/packages/mathlib' 
 'OMA.S_oeis_a337276.repeated_large_primes' depends on axioms: [propext, Classical.choice, Quot.sound]
 'OMA.S_oeis_a337276.pcount_ge_sieve' depends on axioms: [propext, Classical.choice, Quot.sound]
 'OMA.S_oeis_a337276.continuation_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.range_of_properRatio' depends on axioms: [propext, Classical.choice, Quot.sound]

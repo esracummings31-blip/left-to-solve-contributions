@@ -2050,6 +2050,28 @@ theorem continuation_exists (b : ℕ → ℕ) (n : ℕ) (hb0 : b 0 = 1) (hb1 : b
 end OMA.S_oeis_a337276
 
 
+namespace OMA.S_oeis_a337276
+
+/-- **Nichols Theorem 1.1, full range statement, conditional on `ProperRatio`**: a positive
+integer occurs in the sequence iff it is `1`, `2`, or has two distinct prime factors. -/
+theorem range_of_properRatio (h : ProperRatio) (m : ℕ) (hm : 0 < m) :
+    Appears m ↔ (m = 1 ∨ m = 2 ∨ TwoPrimes m) := by
+  constructor
+  · rintro ⟨k, hk⟩
+    rcases (mem_terms k m).1 hk with h1 | ⟨j, -, rfl⟩
+    · exact Or.inl h1
+    · rcases j with _ | j
+      · exact Or.inr (Or.inl x_zero)
+      · exact Or.inr (Or.inr (twoPrimes_x_succ j))
+  · rintro (rfl | rfl | h2)
+    · exact ⟨0, by simp [terms]⟩
+    · exact ⟨0, by simp [terms]⟩
+    · exact surjective_of_episodeExclusion
+        (episodeExclusion_of_fullStartFinite (fullStartFinite_of_properRatio h)) m hm h2
+
+end OMA.S_oeis_a337276
+
+
 #print axioms OMA.S_oeis_a337276.terms_succ_spec
 #print axioms OMA.S_oeis_a337276.every_prime_seen
 #print axioms OMA.S_oeis_a337276.debut_shape
@@ -2094,3 +2116,4 @@ end OMA.S_oeis_a337276
 #print axioms OMA.S_oeis_a337276.repeated_large_primes
 #print axioms OMA.S_oeis_a337276.pcount_ge_sieve
 #print axioms OMA.S_oeis_a337276.continuation_exists
+#print axioms OMA.S_oeis_a337276.range_of_properRatio

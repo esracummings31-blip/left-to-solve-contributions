@@ -304,3 +304,4 @@ Session 2 on oeis-a337276 (8:52 PM CT Dec 1, usage-splurge run; only this proble
 - ~9:21 PM CT: + Lemma 6.3 explicit (repeated_large_primes); 42 checked theorems, 1913 lines.
 - ~9:23 PM CT: + Lemma 5.4 counting core (pcount_ge_sieve); 43 checked theorems, 1954 lines. Usage 41.5%.
 - ~9:25 PM CT: + Lemma 2.1 'if' (continuation_exists); 44 checked theorems.
+- ~9:26 PM CT: + range_of_properRatio; 45 checked theorems, reduction.lean final for this run.

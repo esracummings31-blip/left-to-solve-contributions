@@ -11,6 +11,7 @@ Main results (here `x k` is A336957(k+2), the newest term of the prefix `terms k
 - `main_of_properRatio : ProperRatio → ∀ n, Odd n → ∃ k, 1 ≤ k ∧ wolley k = 2 * n` (weakest hypothesis).
   Also `main_of_properExcess`, `main_of_fullStartFinite`, `main_of_episodeExclusion` for stronger hypotheses.
   Chain: ProperRatio → FullStartFinite → EpisodeExclusion → surjectivity → main.
+- `range_of_properRatio : ProperRatio → (0 < m → (Appears m ↔ m = 1 ∨ m = 2 ∨ TwoPrimes m))` (Theorem 1.1, conditional).
 - `surjective_of_episodeExclusion`: under `EpisodeExclusion`, every positive `m` with two distinct prime
   factors occurs (Nichols Theorem 1.1); `twoPrimes_x_succ`: every later term has two distinct primes.
 - Unconditional lemmas: `prime_recurs` (every prime divides infinitely many terms, Nichols Lemma 4.1 /
@@ -39,7 +40,7 @@ Main results (here `x k` is A336957(k+2), the newest term of the prefix `terms k
 - `pcount_ge_sieve` (Lemma 5.4, counting core: the number of proper terms so far is at least
   #{u : 1 < u, t·u < H, gcd(u, m·A·V) = 1}; Nichols' Mertens-based lower bound for that sieve count is not done).
 - `repeated_large_primes` (Lemma 6.3, explicit: at most X/Y integers n ≤ X are divisible by r² for a prime r > Y).
-- `check_output.txt`: the `lake env lean reduction.lean` output (44 `#print axioms` lines, all
+- `check_output.txt`: the `lake env lean reduction.lean` output (45 `#print axioms` lines, all
   `[propext, Classical.choice, Quot.sound]`).
 
 The remaining hypothesis, `ProperRatio` (Nichols' inequality (8.6)): for an omitted `m` with two distinct

@@ -305,3 +305,8 @@ Session 2 on oeis-a337276 (8:52 PM CT Dec 1, usage-splurge run; only this proble
 - ~9:23 PM CT: + Lemma 5.4 counting core (pcount_ge_sieve); 43 checked theorems, 1954 lines. Usage 41.5%.
 - ~9:25 PM CT: + Lemma 2.1 'if' (continuation_exists); 44 checked theorems.
 - ~9:26 PM CT: + range_of_properRatio; 45 checked theorems, reduction.lean final for this run.
+- ~9:40 PM CT (A108866): `upstream_R1_H3_of_CC`, `upstream_R2_H2_of_CC`, `C3_of_CC`, and `conjecture_of_W5_CC` /
+  `conjecture_of_W5_CC'` (W5 ∧ CC ⇒ the exact upstream OeisA108866.conjecture, via merged R1.main and R2.main), all in
+  R2H1_iff.lean. CC := no prime p>3, m>1, p∤m with p^3 | num F(m). Unconditional bounded cases, kernel-checked:
+  `W5Small.W5_below_600` (W5_below_600.lean, 107 primes) and `CCSmall.CC_box_200_1000`, `CCSmall.C3_below_200`
+  (CC_box_200_1000.lean). W5 and CC remain open in general; conjecture NOT proved. Pushed to notes/OeisA108866.R2.H1/. No PR.

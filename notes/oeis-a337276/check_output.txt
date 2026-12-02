@@ -1,18 +1,18 @@
 warning: mathlib: repository '/workspace/lefttosolve/fc/.lake/packages/mathlib' has local changes
-/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:65:10: warning: `Nat.Coprime.mul` has been deprecated: Use `Nat.Coprime.mul_left` instead
-/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:140:10: warning: `Nat.Coprime.mul` has been deprecated: Use `Nat.Coprime.mul_left` instead
-/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:892:4: warning: `Nat.Coprime.mul` has been deprecated: Use `Nat.Coprime.mul_left` instead
-/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:922:14: warning: `Nat.Coprime.mul` has been deprecated: Use `Nat.Coprime.mul_left` instead
-/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:1033:12: warning: `Nat.Coprime.mul` has been deprecated: Use `Nat.Coprime.mul_left` instead
-/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:1033:29: warning: `Nat.Coprime.mul` has been deprecated: Use `Nat.Coprime.mul_left` instead
-/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:1070:12: warning: `Nat.Coprime.mul` has been deprecated: Use `Nat.Coprime.mul_left` instead
-/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:1258:16: warning: `Nat.Coprime.mul` has been deprecated: Use `Nat.Coprime.mul_left` instead
-/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:1285:16: warning: `Nat.Coprime.mul` has been deprecated: Use `Nat.Coprime.mul_left` instead
-/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:1312:12: warning: `Nat.Coprime.mul` has been deprecated: Use `Nat.Coprime.mul_left` instead
-/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:1331:58: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
-/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:1412:76: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
-/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:1415:57: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
-/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:1418:76: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:66:10: warning: `Nat.Coprime.mul` has been deprecated: Use `Nat.Coprime.mul_left` instead
+/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:141:10: warning: `Nat.Coprime.mul` has been deprecated: Use `Nat.Coprime.mul_left` instead
+/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:893:4: warning: `Nat.Coprime.mul` has been deprecated: Use `Nat.Coprime.mul_left` instead
+/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:923:14: warning: `Nat.Coprime.mul` has been deprecated: Use `Nat.Coprime.mul_left` instead
+/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:1034:12: warning: `Nat.Coprime.mul` has been deprecated: Use `Nat.Coprime.mul_left` instead
+/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:1034:29: warning: `Nat.Coprime.mul` has been deprecated: Use `Nat.Coprime.mul_left` instead
+/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:1071:12: warning: `Nat.Coprime.mul` has been deprecated: Use `Nat.Coprime.mul_left` instead
+/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:1259:16: warning: `Nat.Coprime.mul` has been deprecated: Use `Nat.Coprime.mul_left` instead
+/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:1286:16: warning: `Nat.Coprime.mul` has been deprecated: Use `Nat.Coprime.mul_left` instead
+/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:1313:12: warning: `Nat.Coprime.mul` has been deprecated: Use `Nat.Coprime.mul_left` instead
+/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:1332:58: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:1413:76: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:1416:57: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:1419:76: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
 'OMA.S_oeis_a337276.terms_succ_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
 'OMA.S_oeis_a337276.every_prime_seen' depends on axioms: [propext, Classical.choice, Quot.sound]
 'OMA.S_oeis_a337276.debut_shape' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -48,3 +48,9 @@ warning: mathlib: repository '/workspace/lefttosolve/fc/.lake/packages/mathlib' 
 'OMA.S_oeis_a337276.alpha_gt_beta' depends on axioms: [propext, Classical.choice, Quot.sound]
 'OMA.S_oeis_a337276.fifo' depends on axioms: [propext, Classical.choice, Quot.sound]
 'OMA.S_oeis_a337276.appears_of_frequent_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.pmultiple_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.frontier_of_proper_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.novelty_forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.seqA_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.seqA_lex_least' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.wolley_eq_seqA' depends on axioms: [propext, Classical.choice, Quot.sound]

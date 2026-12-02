@@ -8,8 +8,9 @@ The conjecture is NOT proved unconditionally. The weakest hypothesis used is `Pr
 infinitely many full starts), whose proof in the paper uses the prime number theorem and Mertens.
 `main_of_properRatio : ProperRatio → (corrected main)` is kernel-checked.
 Chain: ProperRatio → FullStartFinite → EpisodeExclusion → surjectivity → main
-(also ProperExcess → FullStartFinite). -/
-
+(also ProperExcess → FullStartFinite).
+Faithfulness: `seqA_valid` + `seqA_lex_least` show the formal sequence is the lexicographically earliest
+infinite sequence 1, 2, ... with overlap / lag-two coprimality / distinctness (A336957's definition). -/
 
 namespace OMA.S_oeis_a337276
 
@@ -1639,6 +1640,159 @@ theorem appears_of_frequent_support (m : ℕ) (hm : 0 < m)
 end OMA.S_oeis_a337276
 
 
+namespace OMA.S_oeis_a337276
+
+/-- **Nichols Corollary 5.3, elementary part**: after a cutoff and a free term at `j ≥ n0`, if
+every `P(m)`-proper term among `x 0..x N` is at most `H` and `B0` bounds `x 0..x (j+1)`, then
+every `p`-multiple among `x 0..x N` is at most `max B0 (p * H)` (so `U_{p,N} ≤ p H_N + O(1)`). -/
+theorem pmultiple_bound (m p q : ℕ) (hm : 0 < m) (hna : ¬ Appears m) (hp : p.Prime)
+    (hq : q.Prime) (hpq : p ≠ q) (hpm : p ∣ m) (hqm : q ∣ m) (n0 : ℕ)
+    (hcut : ∀ k ≥ n0, ¬ Adm (terms k) m) (j : ℕ) (hj : n0 ≤ j) (hfj : Free m (x j))
+    (N H B0 : ℕ) (hH : ∀ i ≤ N, Proper m (x i) → x i ≤ H) (hB0 : ∀ i ≤ j + 1, x i ≤ B0) :
+    ∀ i ≤ N, p ∣ x i → x i ≤ max B0 (p * H) := by
+  intro i hi hpi
+  by_cases hij : i ≤ j + 1
+  · exact le_trans (hB0 i hij) (le_max_left _ _)
+  by_cases hfu : Full m (x i)
+  · obtain ⟨k, rfl⟩ : ∃ k, i = k + 2 := ⟨i - 2, by omega⟩
+    obtain ⟨i', hi', hpr, hlt⟩ :=
+      full_envelope m p q hm hna hp hq hpq hpm hqm n0 hcut j hj hfj k (by omega) hfu
+    have := hH i' (by omega) hpr
+    have : p * x i' ≤ p * H := Nat.mul_le_mul_left p this
+    exact le_trans (by omega) (le_max_right _ _)
+  · have hpr : Proper m (x i) := ⟨fun hfr => hfr p hp hpm hpi, hfu⟩
+    have := hH i hi hpr
+    have : H ≤ p * H := Nat.le_mul_of_pos_left H hp.pos
+    exact le_trans (by omega) (le_max_right _ _)
+
+/-- **Nichols (5.2) in explicit form**: in the same setting, if every prime below `Q` divides
+some term among `x 0..x N`, then with `U = max B0 (p H) + p`,
+`Q log 2 − log (Q + 1) ≤ ((p + 1) U + 4) log Q` (so `Q_N ≪_T H_N log H_N`). -/
+theorem frontier_of_proper_bound (m p q : ℕ) (hm : 0 < m) (hna : ¬ Appears m) (hp : p.Prime)
+    (hq : q.Prime) (hpq : p ≠ q) (hpm : p ∣ m) (hqm : q ∣ m) (n0 : ℕ)
+    (hcut : ∀ k ≥ n0, ¬ Adm (terms k) m) (j : ℕ) (hj : n0 ≤ j) (hfj : Free m (x j))
+    (N H B0 Q : ℕ) (hH : ∀ i ≤ N, Proper m (x i) → x i ≤ H) (hB0 : ∀ i ≤ j + 1, x i ≤ B0)
+    (hall : ∀ R, R.Prime → R < Q → Seen N R) :
+    (Q : ℝ) * Real.log 2 - Real.log (Q + 1) ≤
+      (((p + 1) * (max B0 (p * H) + p) + 4 : ℕ) : ℝ) * Real.log Q := by
+  apply frontier_chebyshev p (max B0 (p * H) + p) N Q hp (by omega)
+  · intro i hi hpi
+    have := pmultiple_bound m p q hm hna hp hq hpq hpm hqm n0 hcut j hj hfj N H B0 hH hB0 i hi hpi
+    omega
+  · exact hall
+
+end OMA.S_oeis_a337276
+
+
+namespace OMA.S_oeis_a337276
+
+/-! ## Faithfulness: the formal sequence is the lexicographically earliest infinite sequence -/
+
+/-- An infinite Enots Wolley-type sequence (0-indexed): starts `1, 2`, distinct positive terms,
+each term shares a prime with its predecessor and is coprime to the term two before. -/
+def ValidSeq (b : ℕ → ℕ) : Prop :=
+  b 0 = 1 ∧ b 1 = 2 ∧ Function.Injective b ∧ (∀ n, 0 < b n) ∧
+    ∀ n, 1 < Nat.gcd (b (n + 2)) (b (n + 1)) ∧ Nat.gcd (b (n + 2)) (b n) = 1
+
+/-- **Nichols Lemma 2.1, "only if"**: in any infinite valid sequence every later term has a prime
+not dividing its predecessor (novelty is forced by infinite continuation). -/
+theorem novelty_forced (b : ℕ → ℕ) (hb : ValidSeq b) (n : ℕ) :
+    ∃ r, r.Prime ∧ r ∣ b (n + 2) ∧ ¬ r ∣ b (n + 1) := by
+  obtain ⟨-, -, -, -, h⟩ := hb
+  obtain ⟨hg0, -⟩ := h (n + 1)
+  obtain ⟨-, hg1⟩ := h n
+  obtain ⟨r, hr, hrd⟩ := Nat.exists_prime_and_dvd (ne_of_gt hg0)
+  refine ⟨r, hr, hrd.trans (Nat.gcd_dvd_right _ _), fun h1 => ?_⟩
+  have h2 : r ∣ Nat.gcd (b (n + 1 + 2)) (b (n + 1)) := Nat.dvd_gcd (hrd.trans (Nat.gcd_dvd_left _ _)) h1
+  have := (h (n + 1)).2
+  rw [this] at h2
+  exact hr.one_lt.ne' (Nat.dvd_one.mp h2)
+
+/-- The formal sequence, 0-indexed: `seqA 0 = 1`, `seqA (n+1) = x n` (so `seqA i = A336957(i+1)`). -/
+noncomputable def seqA : ℕ → ℕ
+  | 0 => 1
+  | n + 1 => x n
+
+lemma x_ne_one (j : ℕ) : x j ≠ 1 := by
+  rcases j with _ | k
+  · rw [x_zero]; omega
+  · intro h
+    have := (x_succ_adm k).2.1
+    rw [h] at this
+    exact this ((mem_terms k 1).2 (Or.inl rfl))
+
+lemma getD1_terms (n : ℕ) : (terms n).getD 1 0 = seqA n := by
+  rcases n with _ | k
+  · rfl
+  · exact getD1_succ k
+
+lemma mem_terms_seqA (n y : ℕ) : y ∈ terms n ↔ ∃ i ≤ n + 1, y = seqA i := by
+  rw [mem_terms]
+  constructor
+  · rintro (rfl | ⟨j, hj, rfl⟩)
+    · exact ⟨0, by omega, rfl⟩
+    · exact ⟨j + 1, by omega, rfl⟩
+  · rintro ⟨i, hi, rfl⟩
+    rcases i with _ | j
+    · exact Or.inl rfl
+    · exact Or.inr ⟨j, by omega, rfl⟩
+
+theorem seqA_valid : ValidSeq seqA := by
+  refine ⟨rfl, rfl, ?_, ?_, ?_⟩
+  · intro i j h
+    rcases i with _ | i <;> rcases j with _ | j
+    · rfl
+    · exact absurd h.symm (x_ne_one j)
+    · exact absurd h (x_ne_one i)
+    · exact congrArg (· + 1) (x_injective h)
+  · intro n; rcases n with _ | n
+    · exact Nat.one_pos
+    · exact x_pos n
+  · intro n
+    obtain ⟨-, -, hg0, hg1, -⟩ := x_succ_adm n
+    rw [getD1_terms] at hg1
+    exact ⟨hg0, hg1⟩
+
+/-- **Faithfulness of the corrected statement**: the formal sequence is valid, and among all valid
+infinite sequences agreeing with it on the first `n + 2` terms, its next term is the least. Hence
+it is the lexicographically earliest infinite sequence of A336957's definition. -/
+theorem seqA_lex_least (b : ℕ → ℕ) (hb : ValidSeq b) (n : ℕ)
+    (hagree : ∀ i ≤ n + 1, b i = seqA i) : seqA (n + 2) ≤ b (n + 2) := by
+  show x (n + 1) ≤ b (n + 2)
+  apply x_succ_le
+  obtain ⟨r, hr, hrd, hrn⟩ := novelty_forced b hb n
+  obtain ⟨-, -, hinj, hpos, hcond⟩ := hb
+  obtain ⟨hg0, hg1⟩ := hcond n
+  have h1 : b (n + 1) = x n := hagree (n + 1) le_rfl
+  have h0 : b n = seqA n := hagree n (by omega)
+  refine ⟨hpos _, ?_, ?_, ?_, r, hr, hrd, ?_⟩
+  · intro hm
+    obtain ⟨i, hi, he⟩ := (mem_terms_seqA n _).1 hm
+    rw [← hagree i hi] at he
+    have := hinj he
+    omega
+  · change 1 < Nat.gcd (b (n + 2)) (x n); rwa [← h1]
+  · rw [getD1_terms, ← h0]; exact hg1
+  · change ¬ r ∣ x n; rwa [← h1]
+
+end OMA.S_oeis_a337276
+
+
+namespace OMA.S_oeis_a337276
+
+/-- `wolley` (OEIS offset 1) agrees with `seqA` (offset 0). -/
+theorem wolley_eq_seqA (k : ℕ) (hk : 1 ≤ k) : wolley k = seqA (k - 1) := by
+  rcases k with _ | _ | j
+  · omega
+  · show (terms 1).reverse.getD 0 0 = 1
+    simp [terms]
+  · show (terms (j + 2)).reverse.getD (j + 2 - 1) 0 = x j
+    rw [show j + 2 - 1 = j + 1 by omega]
+    exact rev_getD (j + 2) j (by omega)
+
+end OMA.S_oeis_a337276
+
+
 #print axioms OMA.S_oeis_a337276.terms_succ_spec
 #print axioms OMA.S_oeis_a337276.every_prime_seen
 #print axioms OMA.S_oeis_a337276.debut_shape
@@ -1674,3 +1828,9 @@ end OMA.S_oeis_a337276
 #print axioms OMA.S_oeis_a337276.alpha_gt_beta
 #print axioms OMA.S_oeis_a337276.fifo
 #print axioms OMA.S_oeis_a337276.appears_of_frequent_support
+#print axioms OMA.S_oeis_a337276.pmultiple_bound
+#print axioms OMA.S_oeis_a337276.frontier_of_proper_bound
+#print axioms OMA.S_oeis_a337276.novelty_forced
+#print axioms OMA.S_oeis_a337276.seqA_valid
+#print axioms OMA.S_oeis_a337276.seqA_lex_least
+#print axioms OMA.S_oeis_a337276.wolley_eq_seqA

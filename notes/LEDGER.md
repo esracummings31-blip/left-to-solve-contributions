@@ -300,3 +300,4 @@ Session 2 on oeis-a337276 (8:52 PM CT Dec 1, usage-splurge run; only this proble
   `main_of_properRatio`; Lemma 2.2/5.4/7.3 combinatorial cores. Still not an unconditional proof.
 - ~9:10 PM CT: + Nichols Lemma 4.4 ((4.2) with π, (4.3) explicit Chebyshev form) unconditional; reduction.lean 1523 lines, 32 checked theorems.
 - ~9:12 PM CT: + Lemma 8.4 (alpha_gt_beta), Lemma 2.7 (fifo, appears_of_frequent_support); 35 checked theorems, 1676 lines.
+- ~9:18 PM CT: + Cor 5.3 elementary part, Lemma 2.1 only-if, faithfulness (seqA_lex_least); 41 checked theorems, 1836 lines.

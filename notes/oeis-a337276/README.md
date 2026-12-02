@@ -29,7 +29,14 @@ Main results (here `x k` is A336957(k+2), the newest term of the prefix `terms k
 - `alpha_gt_beta` (Lemma 8.4: with Σ_T = ∏_{t∈T} 1/(t−1), α_T = (3/16)(1/p+1/q), β_T = Σ_T·log(4/3), any
   primes p < q in T give β_T < α_T), `fifo` (Lemma 2.7(1): same-support values are selected in increasing order),
   `appears_of_frequent_support` (Lemma 2.7(2): a support selected infinitely often is saturated).
-- `check_output.txt`: the `lake env lean reduction.lean` output (35 `#print axioms` lines, all standard).
+- `pmultiple_bound`, `frontier_of_proper_bound` (Cor 5.3, elementary part: every p-multiple so far is at most
+  max(B0, p·H) where H bounds the proper terms; then (5.2) in explicit Chebyshev form).
+- Faithfulness of the corrected statement: `novelty_forced` (Lemma 2.1, "only if": in any infinite valid sequence
+  novelty holds), `seqA_valid` and `seqA_lex_least` (the formal sequence is valid and, among all infinite valid
+  sequences 1, 2, ... agreeing with it so far, its next term is least, i.e. it is the lexicographically earliest
+  one, A336957's definition), `wolley_eq_seqA`.
+- `check_output.txt`: the `lake env lean reduction.lean` output (41 `#print axioms` lines, all
+  `[propext, Classical.choice, Quot.sound]`).
 
 The remaining hypothesis, `ProperRatio` (Nichols' inequality (8.6)): for an omitted `m` with two distinct
 prime factors, if a `P(m)`-free term followed by a `P(m)`-full term happens infinitely often, then there is

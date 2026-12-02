@@ -65,3 +65,7 @@ reduction.lean: 1523 lines, 32 #print axioms all [propext, Classical.choice, Quo
 Update ~9:12 PM CT: + `alpha_gt_beta` (Nichols Lemma 8.4: β_T < α_T with Σ_T = ∏ 1/(t−1), via log(4/3) < 5/16),
 `fifo` (Lemma 2.7(1), exact-support FIFO), `appears_of_frequent_support` (Lemma 2.7(2)).
 reduction.lean: 1676 lines, 35 #print axioms all [propext, Classical.choice, Quot.sound] (check_output.txt).
+Update ~9:18 PM CT: + `pmultiple_bound`, `frontier_of_proper_bound` (Cor 5.3: U_{p,N} ≤ max(B0, p·H_N) and (5.2) in
+explicit Chebyshev form), `novelty_forced` (Lemma 2.1 "only if"), `seqA_valid`, `seqA_lex_least` (faithfulness:
+formal sequence = lexicographically earliest infinite valid sequence), `wolley_eq_seqA`.
+reduction.lean: 1836 lines, 41 #print axioms all [propext, Classical.choice, Quot.sound].

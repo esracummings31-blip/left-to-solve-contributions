@@ -29,7 +29,8 @@ Unconditional bounded cases, kernel-checked (standard axioms only):
 
 | file | theorem | statement |
 |---|---|---|
-| `W5_below_600.lean` (from `genw5.py 600`) | `W5Small.W5_below_600` | every prime 3 < p < 600 has ¬ p^5 ∣ num F(p) (107 primes, exact num F(p) by norm_num) |
+| `W5_below_800.lean` (from `genw5.py 800`, about 8 min) | `W5Small.W5_below_800` | every prime 3 < p < 800 has ¬ p^5 ∣ num F(p) (137 primes) |
+| `W5_below_600.lean` (from `genw5.py 600`) | `W5Small.W5_below_600` | the same for 3 < p < 600 (107 primes); `W5_between_600_800.lean` covers 600 ≤ p < 800 alone |
 | `CC_box_200_1000.lean` (from `gencc.py 200 1000`) | `CCSmall.CC_box_200_1000` | for 1 < m < 200 and every 3 < p < 1000 with p ∤ m (p need not be prime), ¬ p^3 ∣ num F(m) |
 | same | `CCSmall.C3_below_200` | C3 for every prime 3 < p < 200 |
 

@@ -310,3 +310,4 @@ Session 2 on oeis-a337276 (8:52 PM CT Dec 1, usage-splurge run; only this proble
   R2H1_iff.lean. CC := no prime p>3, m>1, p∤m with p^3 | num F(m). Unconditional bounded cases, kernel-checked:
   `W5Small.W5_below_600` (W5_below_600.lean, 107 primes) and `CCSmall.CC_box_200_1000`, `CCSmall.C3_below_200`
   (CC_box_200_1000.lean). W5 and CC remain open in general; conjecture NOT proved. Pushed to notes/OeisA108866.R2.H1/. No PR.
+- ~9:54 PM CT (A108866): `W5Small.W5_below_800` (W5_below_800.lean, 137 primes 3 < p < 800, standard axioms) supersedes W5_below_600.

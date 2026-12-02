@@ -3,9 +3,13 @@ import OMAStatements.S_oeis_a337276_fixed
 /-! # A337276 (corrected statement): elementary part of Nichols, arXiv:2609.18054, in Lean
 
 Everything here is kernel-checked with only propext / Classical.choice / Quot.sound.
-The conjecture is NOT proved unconditionally: `main_of_properExcess` derives the corrected
-`main` from the explicit named hypothesis `ProperExcess` (the analytic content of Nichols §§4.2–8,
-which uses the prime number theorem and Mertens). -/
+The conjecture is NOT proved unconditionally. The weakest hypothesis used is `ProperRatio`
+(Nichols' inequality (8.6): P_N ≥ (1+δ) F_N at arbitrarily late N for an unsaturated support with
+infinitely many full starts), whose proof in the paper uses the prime number theorem and Mertens.
+`main_of_properRatio : ProperRatio → (corrected main)` is kernel-checked.
+Chain: ProperRatio → FullStartFinite → EpisodeExclusion → surjectivity → main
+(also ProperExcess → FullStartFinite). -/
+
 
 namespace OMA.S_oeis_a337276
 
@@ -974,6 +978,169 @@ theorem proper_unbounded (m p q : ℕ) (hp : p.Prime) (hq : q.Prime) (hpq : p �
 end OMA.S_oeis_a337276
 
 
+namespace OMA.S_oeis_a337276
+
+/-! ## More elementary lemmas: range, historical values (Lemma 2.2), Lemma 5.4 family, Lemma 7.3 -/
+
+/-- Every term after the seeds has two distinct prime factors (the easy half of Theorem 1.1). -/
+theorem twoPrimes_x_succ (k : ℕ) : TwoPrimes (x (k + 1)) := by
+  obtain ⟨-, -, hg0, -, r, hr, hrd, hrn⟩ := x_succ_adm k
+  change 1 < Nat.gcd (x (k + 1)) (x k) at hg0
+  change ¬ r ∣ x k at hrn
+  obtain ⟨b, hb, hbd⟩ := Nat.exists_prime_and_dvd (ne_of_gt hg0)
+  have hbk : b ∣ x k := hbd.trans (Nat.gcd_dvd_right _ _)
+  exact ⟨b, r, hb, hr, by rintro rfl; exact hrn hbk, hbd.trans (Nat.gcd_dvd_left _ _), hrd⟩
+
+/-- Lemma 2.2 (first part): a locally admissible value below the selected term was already used. -/
+theorem historical (k w : ℕ) (hw : 0 < w) (hov : 1 < Nat.gcd w (x k))
+    (hlag : Nat.gcd w ((terms k).getD 1 0) = 1)
+    (hnov : ∃ p, p.Prime ∧ p ∣ w ∧ ¬ p ∣ x k) (hlt : w < x (k + 1)) : w ∈ terms k := by
+  by_contra hn
+  have := x_succ_le k w ⟨hw, hn, hov, hlag, hnov⟩
+  omega
+
+lemma coprime_of_dvd_coprime {d f a : ℕ} (hd : d ∣ f) (h : Nat.gcd f a = 1) : Nat.Coprime d a :=
+  Nat.Coprime.coprime_dvd_left hd h
+
+/-- **Nichols Lemma 7.3 (local core)**: let `f = x (k+2)` be `P(m)`-full with predecessor
+`B = x (k+1)` free or full, `h` a protected outside prime (`h ∣ f`, `h ∤ m`, and `h ∣ B` if `B`
+is free, `h ∤ B` if `B` is full), `t ≠ q` primes of `m`, `d ∣ f` with `h ∣ d` and `d` coprime to
+`m`, and `ℓ` a prime not dividing `m` nor `A = x k`. Then `w = t * d * ℓ < f` is an earlier
+`P(m)`-proper term. -/
+theorem exchange_historical (m t q : ℕ) (ht : t.Prime) (hq : q.Prime) (htq : t ≠ q)
+    (htm : t ∣ m) (hqm : q ∣ m) (k : ℕ) (hf : Full m (x (k + 2))) (h d l : ℕ) (hh : h.Prime)
+    (hhB : (Free m (x (k + 1)) ∧ h ∣ x (k + 1)) ∨ (Full m (x (k + 1)) ∧ ¬ h ∣ x (k + 1)))
+    (hhd : h ∣ d) (hdf : d ∣ x (k + 2)) (hdm : Nat.Coprime d m) (hl : l.Prime) (hlm : ¬ l ∣ m)
+    (hlA : ¬ l ∣ x k) (hlt : t * d * l < x (k + 2)) :
+    ∃ j ≤ k + 1, x j = t * d * l ∧ Proper m (x j) := by
+  obtain ⟨hfpos, -, -, hg1, -⟩ := x_succ_adm (k + 1)
+  rw [getD1_succ] at hg1
+  have hdpos : 0 < d := Nat.pos_of_dvd_of_pos hdf hfpos
+  have hwpos : 0 < t * d * l := Nat.mul_pos (Nat.mul_pos ht.pos hdpos) hl.pos
+  have htw : t ∣ t * d * l := Dvd.dvd.mul_right (dvd_mul_right t d) l
+  have hhw : h ∣ t * d * l := Dvd.dvd.mul_right (Dvd.dvd.mul_left hhd t) l
+  have htA : ¬ t ∣ x k := fun h1 => by
+    have := Nat.dvd_gcd (hf t ht htm) h1; rw [hg1] at this
+    exact ht.one_lt.ne' (Nat.dvd_one.mp this)
+  have hmem : t * d * l ∈ terms (k + 1) := by
+    apply historical (k + 1) _ hwpos
+    · rcases hhB with ⟨-, hd⟩ | ⟨hfu, -⟩
+      · have := Nat.le_of_dvd (Nat.gcd_pos_of_pos_left _ hwpos) (Nat.dvd_gcd hhw hd)
+        have := hh.two_le; omega
+      · have := Nat.le_of_dvd (Nat.gcd_pos_of_pos_left _ hwpos) (Nat.dvd_gcd htw (hfu t ht htm))
+        have := ht.two_le; omega
+    · rw [getD1_succ]
+      exact Nat.Coprime.mul (Nat.Coprime.mul ((Nat.Prime.coprime_iff_not_dvd ht).mpr htA)
+        (coprime_of_dvd_coprime hdf hg1)) ((Nat.Prime.coprime_iff_not_dvd hl).mpr hlA)
+    · rcases hhB with ⟨hfr, -⟩ | ⟨-, hnd⟩
+      · exact ⟨t, ht, htw, hfr t ht htm⟩
+      · exact ⟨h, hh, hhw, hnd⟩
+    · exact hlt
+  rcases (mem_terms _ _).1 hmem with h1 | ⟨j, hj, hjw⟩
+  · have := Nat.le_of_dvd hwpos htw; have := ht.two_le; omega
+  refine ⟨j, hj, hjw.symm, ⟨fun hfr => hfr t ht htm (hjw ▸ htw), fun hfu => ?_⟩⟩
+  have hqw : q ∣ t * d * l := hjw ▸ hfu q hq hqm
+  rcases (Nat.Prime.dvd_mul hq).1 hqw with h1 | h1
+  · rcases (Nat.Prime.dvd_mul hq).1 h1 with h2 | h2
+    · exact htq ((Nat.prime_dvd_prime_iff_eq hq ht).1 h2).symm
+    · exact absurd (Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h2 hdm) hqm)
+        hq.one_lt.ne'
+  · rw [(Nat.prime_dvd_prime_iff_eq hq hl).1 h1] at hqm; exact hlm hqm
+
+/-- **Nichols Lemma 5.4 (combinatorial core)**: at `H = x (k+2)` with `V = x (k+1)` `P(m)`-full and
+`A = x k` `P(m)`-free, every `z = t * u < H` with `t` a prime of `m`, `u > 1`, `u` coprime to
+`m * A * V`, is an earlier `P(m)`-proper term (given a second prime `q ≠ t` of `m`). -/
+theorem sieve_family_historical (m t q : ℕ) (ht : t.Prime) (hq : q.Prime) (htq : t ≠ q)
+    (htm : t ∣ m) (hqm : q ∣ m) (k : ℕ) (hV : Full m (x (k + 1))) (hA : Free m (x k))
+    (u : ℕ) (hu : 1 < u) (hcop : Nat.Coprime u (m * x k * x (k + 1))) (hlt : t * u < x (k + 2)) :
+    ∃ j ≤ k + 1, x j = t * u ∧ Proper m (x j) := by
+  have hwpos : 0 < t * u := Nat.mul_pos ht.pos (by omega)
+  have htw : t ∣ t * u := dvd_mul_right _ _
+  have hum : Nat.Coprime u m := Nat.Coprime.coprime_dvd_right
+    (Dvd.dvd.mul_right (dvd_mul_right m (x k)) _) hcop
+  have huA : Nat.Coprime u (x k) := Nat.Coprime.coprime_dvd_right
+    (Dvd.dvd.mul_right (dvd_mul_left (x k) m) _) hcop
+  have huV : Nat.Coprime u (x (k + 1)) := Nat.Coprime.coprime_dvd_right (dvd_mul_left _ _) hcop
+  obtain ⟨s, hs, hsu⟩ := Nat.exists_prime_and_dvd (show u ≠ 1 by omega)
+  have hmem : t * u ∈ terms (k + 1) := by
+    apply historical (k + 1) _ hwpos
+    · have := Nat.le_of_dvd (Nat.gcd_pos_of_pos_left _ hwpos) (Nat.dvd_gcd htw (hV t ht htm))
+      have := ht.two_le; omega
+    · rw [getD1_succ]
+      exact Nat.Coprime.mul ((Nat.Prime.coprime_iff_not_dvd ht).mpr (hA t ht htm)) huA
+    · refine ⟨s, hs, Dvd.dvd.mul_left hsu t, fun hsV => ?_⟩
+      exact hs.one_lt.ne' (Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left hsu huV) hsV)
+    · exact hlt
+  rcases (mem_terms _ _).1 hmem with h1 | ⟨j, hj, hjw⟩
+  · have := Nat.mul_le_mul ht.two_le (show 2 ≤ u by omega); omega
+  refine ⟨j, hj, hjw.symm, ⟨fun hfr => hfr t ht htm (hjw ▸ htw), fun hfu => ?_⟩⟩
+  have hqw : q ∣ t * u := hjw ▸ hfu q hq hqm
+  rcases (Nat.Prime.dvd_mul hq).1 hqw with h1 | h1
+  · exact htq ((Nat.prime_dvd_prime_iff_eq hq ht).1 h1).symm
+  · exact hq.one_lt.ne' (Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h1 hum) hqm)
+
+end OMA.S_oeis_a337276
+
+
+namespace OMA.S_oeis_a337276
+
+/-- If full starts recur forever, `F_N → ∞`. -/
+theorem fcount_unbounded (m : ℕ) (hinf : ∀ K, ∃ k ≥ K, Free m (x k) ∧ Full m (x (k + 1))) :
+    ∀ c, ∃ K, ∀ N ≥ K, c ≤ Fcount m N := by
+  intro c
+  induction c with
+  | zero => exact ⟨0, fun _ _ => Nat.zero_le _⟩
+  | succ c ih =>
+    obtain ⟨K, hK⟩ := ih
+    obtain ⟨k, hk, -, hfu⟩ := hinf K
+    refine ⟨k + 1, fun N hN => ?_⟩
+    have h1 : Fcount m (k + 1) = Fcount m k + 1 := by
+      show cnt _ (k + 1) = cnt _ k + 1
+      rw [cnt, if_pos hfu]
+    have h2 := cnt_mono (fun i => Full m (x i)) hN
+    change Fcount m (k + 1) ≤ Fcount m N at h2
+    have := hK k hk
+    omega
+
+/-- **Ratio hypothesis** = Nichols (8.6) with `δ_T = 1/a`: for an omitted `m` with two distinct
+prime factors, if full starts recur forever, then for some `a ≥ 1` there are arbitrarily late
+indices `N` with `a * P_N ≥ (a + 1) * F_N`, i.e. `P_N ≥ (1 + 1/a) F_N`. In Nichols' paper this is
+the output of §§6–8 (weighted prime-exchange multigraph, PNT and Mertens). -/
+def ProperRatio : Prop :=
+  ∀ m : ℕ, 0 < m → TwoPrimes m → ¬ Appears m →
+    (∀ K, ∃ k ≥ K, Free m (x k) ∧ Full m (x (k + 1))) →
+    ∃ a, 0 < a ∧ ∀ K, ∃ N ≥ K, (a + 1) * Fcount m N ≤ a * Pcount m N
+
+/-- (8.6) + (3.1) + `F_N → ∞` give the contradiction of Nichols' Theorem 8.5. -/
+theorem fullStartFinite_of_properRatio (h : ProperRatio) : FullStartFinite := by
+  intro m hm h2 hna
+  by_contra hcon
+  simp only [not_exists, not_forall, not_not] at hcon
+  have hinf : ∀ K, ∃ k ≥ K, Free m (x k) ∧ Full m (x (k + 1)) := by
+    intro K
+    obtain ⟨k, hk, hf, hfull⟩ := hcon K
+    exact ⟨k, hk, hf, hfull⟩
+  obtain ⟨n0, hcut⟩ := cutoff_exists m hna
+  obtain ⟨j, hj, hfj, -⟩ := hinf n0
+  obtain ⟨a, ha, hratio⟩ := h m hm h2 hna hinf
+  set C := Pcount m j + 1
+  obtain ⟨K, hK⟩ := fcount_unbounded m hinf (a * C + 1)
+  obtain ⟨N, hN, hNr⟩ := hratio K
+  have hF := hK N hN
+  have hP := proper_le_full_add m hm hna n0 hcut j hj hfj N
+  -- (a+1) F ≤ a P ≤ a (F + C)  ⇒  F ≤ a C
+  have : (a + 1) * Fcount m N ≤ a * (Fcount m N + C) :=
+    le_trans hNr (Nat.mul_le_mul_left a hP)
+  nlinarith
+
+/-- **Conditional A337276 from Nichols' inequality (8.6) alone.** -/
+theorem main_of_properRatio (h : ProperRatio) :
+    ∀ n : ℕ, Odd n → ∃ k : ℕ, 1 ≤ k ∧ wolley k = 2 * n :=
+  main_of_fullStartFinite (fullStartFinite_of_properRatio h)
+
+end OMA.S_oeis_a337276
+
+
 #print axioms OMA.S_oeis_a337276.terms_succ_spec
 #print axioms OMA.S_oeis_a337276.every_prime_seen
 #print axioms OMA.S_oeis_a337276.debut_shape
@@ -994,3 +1161,10 @@ end OMA.S_oeis_a337276
 #print axioms OMA.S_oeis_a337276.near_height_replacement
 #print axioms OMA.S_oeis_a337276.full_envelope
 #print axioms OMA.S_oeis_a337276.proper_unbounded
+#print axioms OMA.S_oeis_a337276.twoPrimes_x_succ
+#print axioms OMA.S_oeis_a337276.historical
+#print axioms OMA.S_oeis_a337276.exchange_historical
+#print axioms OMA.S_oeis_a337276.sieve_family_historical
+#print axioms OMA.S_oeis_a337276.fcount_unbounded
+#print axioms OMA.S_oeis_a337276.fullStartFinite_of_properRatio
+#print axioms OMA.S_oeis_a337276.main_of_properRatio

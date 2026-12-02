@@ -53,3 +53,7 @@ Formalized from Nichols arXiv:2609.18054 (elementary parts):
 Remaining open input = `ProperExcess` (Nichols (8.6) + Lemma 5.4: weighted prime-exchange counting, uses PNT/Mertens).
 NB: every hypothesis is trivially implied by the conjecture itself (it only speaks about omitted m), so this is a
 reduction of the conjecture to a counting statement about proper vs full terms, not new evidence of truth.
+Update ~9:05 PM CT: added (all check, standard axioms) `twoPrimes_x_succ` (every later term has two distinct primes),
+`historical` (Lemma 2.2), `exchange_historical` (Lemma 7.3 local core), `sieve_family_historical` (Lemma 5.4
+combinatorial core), `fcount_unbounded`, and the weaker hypothesis `ProperRatio` (Nichols (8.6) only):
+`fullStartFinite_of_properRatio`, `main_of_properRatio`. reduction.lean now 1170 lines.

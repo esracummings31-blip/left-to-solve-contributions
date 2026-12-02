@@ -296,3 +296,5 @@ Session 2 on oeis-a337276 (8:52 PM CT Dec 1, usage-splurge run; only this proble
 - Candidates triaged and skipped: oeis-a214625 (open dynamical primes, reductions #114223/#138179 open),
   oeis-a366417 (needs modularity of X0(11)), Erdos940 R2.H3 (needs Heath-Brown), Erdos11 finite_bound2 steps
   (huge finite computation), Erdos1182 R2.H2 (large Ramsey certificate), Green65 R1.H2 (analytic).
+- ~9:05 PM CT: reduction.lean extended (1170 lines, all check): weakest hypothesis now `ProperRatio` (Nichols (8.6));
+  `main_of_properRatio`; Lemma 2.2/5.4/7.3 combinatorial cores. Still not an unconditional proof.

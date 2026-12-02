@@ -298,3 +298,4 @@ Session 2 on oeis-a337276 (8:52 PM CT Dec 1, usage-splurge run; only this proble
   (huge finite computation), Erdos1182 R2.H2 (large Ramsey certificate), Green65 R1.H2 (analytic).
 - ~9:05 PM CT: reduction.lean extended (1170 lines, all check): weakest hypothesis now `ProperRatio` (Nichols (8.6));
   `main_of_properRatio`; Lemma 2.2/5.4/7.3 combinatorial cores. Still not an unconditional proof.
+- ~9:10 PM CT: + Nichols Lemma 4.4 ((4.2) with π, (4.3) explicit Chebyshev form) unconditional; reduction.lean 1523 lines, 32 checked theorems.

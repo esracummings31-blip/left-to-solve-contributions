@@ -11,6 +11,7 @@ Chain: ProperRatio → FullStartFinite → EpisodeExclusion → surjectivity →
 (also ProperExcess → FullStartFinite). -/
 
 
+
 namespace OMA.S_oeis_a337276
 
 /-- Invariant of the prefix lists: newest-first list of length ≥ 2, positive entries,
@@ -1141,6 +1142,353 @@ theorem main_of_properRatio (h : ProperRatio) :
 end OMA.S_oeis_a337276
 
 
+namespace OMA.S_oeis_a337276
+
+/-- Upward `p`-rescaling (Nichols Def. 4.2 / Lemma 4.3): for `0 < u ≤ U` there is `j ≥ 1` with
+`U < p^j * u ≤ p * U`. -/
+lemma rescale_up (p u U : ℕ) (hp : p.Prime) (hu : 0 < u) (huU : u ≤ U) :
+    ∃ j, 1 ≤ j ∧ U < p ^ j * u ∧ p ^ j * u ≤ p * U := by
+  classical
+  have hex : ∃ j, U < p ^ j * u := ⟨U, lt_of_lt_of_le (Nat.lt_pow_self hp.one_lt)
+    (Nat.le_mul_of_pos_right _ hu)⟩
+  let j := Nat.find hex
+  have hj : U < p ^ j * u := Nat.find_spec hex
+  have hj0 : j ≠ 0 := by
+    intro h0
+    have : U < p ^ 0 * u := h0 ▸ hj
+    simp at this; omega
+  obtain ⟨i, hi⟩ : ∃ i, j = i + 1 := ⟨j - 1, by omega⟩
+  have hmin : ¬ U < p ^ i * u := Nat.find_min hex (by omega)
+  refine ⟨j, by omega, hj, ?_⟩
+  rw [hi, pow_succ, mul_comm (p ^ i) p, mul_assoc]
+  exact Nat.mul_le_mul_left p (by omega)
+
+/-- **Nichols Lemma 4.4, Steps 1–3**: let `U` bound every `p`-multiple among `x 0, …, x N`
+(`p ≤ U`). If a prime `Q > U` debuts at index `k + 1` with `k + 3 ≤ N`, then the term two
+steps after the debut satisfies `x (k+3) ≤ p * U`. -/
+theorem large_debut_bounded (p U N k Q : ℕ) (hp : p.Prime) (hpU : p ≤ U)
+    (hU : ∀ j ≤ N, p ∣ x j → x j ≤ U) (hkN : k + 3 ≤ N) (hQ : Q.Prime) (hQU : U < Q)
+    (hQd : Q ∣ x (k + 1)) (hQu : ¬ Seen k Q) : x (k + 3) ≤ p * U := by
+  obtain ⟨b, hb, hbk, -, hbQ⟩ := debut_shape k Q hQ hQd hQu
+  have hQk : ¬ Q ∣ x k := fun h => hQu ⟨_, x_mem k k le_rfl, h⟩
+  have hpQ : p ≠ Q := by omega
+  -- Step 1
+  have hpb : p ≠ b := by
+    rintro rfl
+    have := hU (k + 1) (by omega) (hbQ ▸ dvd_mul_right _ _)
+    rw [hbQ] at this
+    have := Nat.mul_le_mul_right Q hp.two_le
+    omega
+  have hp1 : ¬ p ∣ x (k + 1) := by
+    rw [hbQ]; intro h
+    rcases (Nat.Prime.dvd_mul hp).1 h with h1 | h1
+    · exact hpb ((Nat.prime_dvd_prime_iff_eq hp hb).1 h1)
+    · exact hpQ ((Nat.prime_dvd_prime_iff_eq hp hQ).1 h1)
+  obtain ⟨hWpos, -, hWg0, hWg1, r0, hr0, hr0W, hr0n⟩ := x_succ_adm (k + 1)
+  rw [getD1_succ] at hWg1
+  change 1 < Nat.gcd (x (k + 2)) (x (k + 1)) at hWg0
+  change ¬ r0 ∣ x (k + 1) at hr0n
+  change 0 < x (k + 2) at hWpos
+  have hbW : ¬ b ∣ x (k + 2) := by
+    intro h
+    have := Nat.dvd_gcd h hbk
+    rw [hWg1] at this
+    exact hb.one_lt.ne' (Nat.dvd_one.mp this)
+  have hQW : Q ∣ x (k + 2) := by
+    obtain ⟨c, hc, hcd⟩ := Nat.exists_prime_and_dvd (ne_of_gt hWg0)
+    have hcW : c ∣ x (k + 2) := hcd.trans (Nat.gcd_dvd_left _ _)
+    have hc1 : c ∣ x (k + 1) := hcd.trans (Nat.gcd_dvd_right _ _)
+    rw [hbQ] at hc1
+    rcases (Nat.Prime.dvd_mul hc).1 hc1 with h | h
+    · rw [(Nat.prime_dvd_prime_iff_eq hc hb).1 h] at hcW; exact absurd hcW hbW
+    · rwa [(Nat.prime_dvd_prime_iff_eq hc hQ).1 h] at hcW
+  have hp2 : ¬ p ∣ x (k + 2) := by
+    intro h
+    have := hU (k + 2) (by omega) h
+    have := Nat.le_of_dvd hWpos hQW
+    omega
+  obtain ⟨v, hv⟩ := hQW
+  have hvpos : 0 < v := by
+    rcases Nat.eq_zero_or_pos v with h | h
+    · rw [h, mul_zero] at hv; omega
+    · exact h
+  have hr0Q : r0 ≠ Q := by rintro rfl; exact hr0n (hbQ ▸ dvd_mul_left _ _)
+  have hr0v : r0 ∣ v := by
+    rw [hv] at hr0W
+    rcases (Nat.Prime.dvd_mul hr0).1 hr0W with h | h
+    · exact absurd ((Nat.prime_dvd_prime_iff_eq hr0 hQ).1 h) hr0Q
+    · exact h
+  have hv1 : v ≠ 1 := by rintro rfl; exact hr0.one_lt.ne' (Nat.dvd_one.mp hr0v)
+  -- Step 2: v ≤ U
+  have hvU : v ≤ U := by
+    by_cases hpA : p ∣ x k
+    · have hA := hU k (by omega) hpA
+      have hApos := x_pos k
+      have hA2 : x k ≠ 2 := by
+        intro h2
+        rw [h2] at hbk hpA
+        have := (Nat.prime_dvd_prime_iff_eq hb Nat.prime_two).1 hbk
+        have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 hpA
+        exact hpb (by omega)
+      have hA1 : x k ≠ 1 := by rintro h1; rw [h1] at hpA; exact hp.one_lt.ne' (Nat.dvd_one.mp hpA)
+      obtain ⟨r, hr, hrd⟩ := Nat.exists_prime_and_dvd (show x k - 1 ≠ 1 by omega)
+      have hrle : r ≤ x k - 1 := Nat.le_of_dvd (by omega) hrd
+      have hrA : ¬ r ∣ x k := by
+        intro h
+        have : r ∣ x k - (x k - 1) := Nat.dvd_sub h hrd
+        rw [show x k - (x k - 1) = 1 by omega] at this
+        exact hr.one_lt.ne' (Nat.dvd_one.mp this)
+      have hrb : r ≠ b := by rintro rfl; exact hrA hbk
+      have hrQ : r ≠ Q := by omega
+      have hadm : Adm (terms (k + 1)) (Q * r) := by
+        refine ⟨Nat.mul_pos hQ.pos hr.pos, ?_, ?_, ?_, r, hr, dvd_mul_left _ _, ?_⟩
+        · intro hm
+          rcases (mem_terms _ _).1 hm with h1 | ⟨j, hj, hjx⟩
+          · have := Nat.mul_le_mul hQ.two_le hr.two_le; omega
+          · rcases Nat.lt_or_ge j (k + 1) with hjk | hjk
+            · exact hQu ⟨x j, x_mem j k (by omega), hjx ▸ dvd_mul_right _ _⟩
+            · have : j = k + 1 := by omega
+              subst this
+              rw [hbQ, mul_comm b Q] at hjx
+              exact hrb (Nat.eq_of_mul_eq_mul_left hQ.pos hjx)
+        · change 1 < Nat.gcd (Q * r) (x (k + 1))
+          have := Nat.le_of_dvd (Nat.gcd_pos_of_pos_right _ (x_pos _))
+            (Nat.dvd_gcd (dvd_mul_right Q r) (hbQ ▸ dvd_mul_left Q b))
+          have := hQ.two_le; omega
+        · rw [getD1_succ]
+          exact Nat.Coprime.mul ((Nat.Prime.coprime_iff_not_dvd hQ).mpr hQk)
+            ((Nat.Prime.coprime_iff_not_dvd hr).mpr hrA)
+        · change ¬ r ∣ x (k + 1)
+          rw [hbQ]; intro h
+          rcases (Nat.Prime.dvd_mul hr).1 h with h1 | h1
+          · exact hrb ((Nat.prime_dvd_prime_iff_eq hr hb).1 h1)
+          · exact hrQ ((Nat.prime_dvd_prime_iff_eq hr hQ).1 h1)
+      have hle := x_succ_le (k + 1) _ hadm
+      change x (k + 2) ≤ Q * r at hle
+      rw [hv] at hle
+      have := Nat.le_of_mul_le_mul_left hle hQ.pos
+      omega
+    · have hadm : Adm (terms (k + 1)) (p * Q) := by
+        refine ⟨Nat.mul_pos hp.pos hQ.pos, ?_, ?_, ?_, p, hp, dvd_mul_right _ _, hp1⟩
+        · intro hm
+          rcases (mem_terms _ _).1 hm with h1 | ⟨j, hj, hjx⟩
+          · have := Nat.mul_le_mul hp.two_le hQ.two_le; omega
+          · rcases Nat.lt_or_ge j (k + 1) with hjk | hjk
+            · exact hQu ⟨x j, x_mem j k (by omega), hjx ▸ dvd_mul_left _ _⟩
+            · have : j = k + 1 := by omega
+              subst this
+              exact hp1 (hjx ▸ dvd_mul_right _ _)
+        · change 1 < Nat.gcd (p * Q) (x (k + 1))
+          have := Nat.le_of_dvd (Nat.gcd_pos_of_pos_right _ (x_pos _))
+            (Nat.dvd_gcd (dvd_mul_left Q p) hQd)
+          have := hQ.two_le; omega
+        · rw [getD1_succ]
+          exact Nat.Coprime.mul ((Nat.Prime.coprime_iff_not_dvd hp).mpr hpA)
+            ((Nat.Prime.coprime_iff_not_dvd hQ).mpr hQk)
+      have hle := x_succ_le (k + 1) _ hadm
+      change x (k + 2) ≤ p * Q at hle
+      rw [hv, mul_comm p Q] at hle
+      have := Nat.le_of_mul_le_mul_left hle hQ.pos
+      omega
+  -- Step 3
+  obtain ⟨u, hu, huv⟩ := Nat.exists_prime_and_dvd hv1
+  have huU : u ≤ U := le_trans (Nat.le_of_dvd hvpos huv) hvU
+  have huW : u ∣ x (k + 2) := hv ▸ Dvd.dvd.mul_left huv Q
+  have hub : u ≠ b := by rintro rfl; exact hbW huW
+  have huQ : u ≠ Q := by omega
+  obtain ⟨j, hj1, hjU, hjpU⟩ := rescale_up p u U hp hu.pos huU
+  have hmpos : 0 < p ^ j * u := Nat.mul_pos (pow_pos hp.pos _) hu.pos
+  have hpm : p ∣ p ^ j * u := dvd_mul_of_dvd_left (dvd_pow_self p (by omega)) _
+  have hadm : Adm (terms (k + 2)) (p ^ j * u) := by
+    refine ⟨hmpos, ?_, ?_, ?_, p, hp, hpm, hp2⟩
+    · intro hm
+      rcases (mem_terms _ _).1 hm with h1 | ⟨i, hi, hix⟩
+      · have := Nat.le_of_dvd hmpos hpm; have := hp.two_le; omega
+      · have := hU i (by omega) (hix ▸ hpm); omega
+    · change 1 < Nat.gcd (p ^ j * u) (x (k + 2))
+      have := Nat.le_of_dvd (Nat.gcd_pos_of_pos_right _ (x_pos _))
+        (Nat.dvd_gcd (dvd_mul_left u (p ^ j)) huW)
+      have := hu.two_le; omega
+    · rw [getD1_succ, hbQ]
+      apply Nat.Coprime.mul
+      · apply Nat.Coprime.pow_left
+        rw [← hbQ]; exact (Nat.Prime.coprime_iff_not_dvd hp).mpr hp1
+      · exact Nat.Coprime.mul_right ((Nat.coprime_primes hu hb).mpr hub)
+          ((Nat.coprime_primes hu hQ).mpr huQ)
+  have := x_succ_le (k + 2) _ hadm
+  change x (k + 3) ≤ p ^ j * u at this
+  omega
+
+open Classical in
+/-- **Nichols Lemma 4.4, Step 4**: the number of debut indices `k` (`k + 3 ≤ N`) whose debut prime
+exceeds `U` is at most `p * U` (the map `k ↦ x (k+3)` is injective into `[1, p U]`). -/
+theorem large_debuts_card (p U N : ℕ) (hp : p.Prime) (hpU : p ≤ U)
+    (hU : ∀ j ≤ N, p ∣ x j → x j ≤ U) :
+    ((Finset.range N).filter (fun k => k + 3 ≤ N ∧
+      ∃ Q, Q.Prime ∧ U < Q ∧ Q ∣ x (k + 1) ∧ ¬ Seen k Q)).card ≤ p * U := by
+  calc _ ≤ (Finset.Icc 1 (p * U)).card := by
+        apply Finset.card_le_card_of_injOn (fun k => x (k + 3))
+        · intro k hk
+          simp only [Finset.coe_filter, Finset.mem_range, Set.mem_setOf_eq] at hk
+          obtain ⟨-, hkN, Q, hQ, hQU, hQd, hQu⟩ := hk
+          simp only [Finset.coe_Icc, Set.mem_Icc]
+          exact ⟨x_pos _, large_debut_bounded p U N k Q hp hpU hU hkN hQ hQU hQd hQu⟩
+        · intro a _ b _ hab
+          have := x_injective hab
+          simpa using this
+    _ = p * U := by simp
+
+end OMA.S_oeis_a337276
+
+
+namespace OMA.S_oeis_a337276
+
+/-- Every seen prime other than 2 has a debut index `k + 1 ≤ N`. -/
+lemma debut_index (N R : ℕ) (_hR : R.Prime) (hs : Seen N R) (h0 : ¬ Seen 0 R) :
+    ∃ k < N, R ∣ x (k + 1) ∧ ¬ Seen k R := by
+  classical
+  have hex : ∃ k, Seen k R := ⟨N, hs⟩
+  have hk' : Seen (Nat.find hex) R := Nat.find_spec hex
+  have hle : Nat.find hex ≤ N := Nat.find_min' hex hs
+  have hne : Nat.find hex ≠ 0 := by intro h; rw [h] at hk'; exact h0 hk'
+  obtain ⟨k, hk⟩ : ∃ k, Nat.find hex = k + 1 := ⟨Nat.find hex - 1, by omega⟩
+  have hku : ¬ Seen k R := Nat.find_min hex (by omega)
+  refine ⟨k, by omega, ?_, hku⟩
+  rw [hk] at hk'
+  obtain ⟨y, hy, hd⟩ := hk'
+  rw [terms_succ] at hy
+  rcases List.mem_cons.mp hy with rfl | hy
+  · exact hd
+  · exact absurd ⟨y, hy, hd⟩ hku
+
+/-- At most one prime debuts at each step (Lemma 2.3). -/
+lemma debut_unique (k R S : ℕ) (hR : R.Prime) (hS : S.Prime) (hRd : R ∣ x (k + 1))
+    (hRu : ¬ Seen k R) (hSd : S ∣ x (k + 1)) (hSu : ¬ Seen k S) : R = S := by
+  obtain ⟨b, hb, hbk, -, hbR⟩ := debut_shape k R hR hRd hRu
+  rw [hbR] at hSd
+  rcases (Nat.Prime.dvd_mul hS).1 hSd with h | h
+  · rw [(Nat.prime_dvd_prime_iff_eq hS hb).1 h] at hSu
+    exact absurd ⟨_, x_mem k k le_rfl, hbk⟩ hSu
+  · exact ((Nat.prime_dvd_prime_iff_eq hS hR).1 h).symm
+
+lemma seen_zero (R : ℕ) (hR : R.Prime) (h : Seen 0 R) : R = 2 := by
+  obtain ⟨y, hy, hd⟩ := h
+  simp only [terms, List.mem_cons, List.not_mem_nil, or_false] at hy
+  rcases hy with rfl | rfl
+  · exact (Nat.prime_dvd_prime_iff_eq hR Nat.prime_two).1 hd
+  · exact absurd (Nat.dvd_one.mp hd) hR.one_lt.ne'
+
+open Classical in
+/-- **Nichols Lemma 4.4, inequality (4.2)** (prime-count form). If `U ≥ p` bounds every
+`p`-multiple among `x 0, …, x N` and every prime below `Q` divides one of `x 0, …, x N`
+(e.g. `Q = Q_N`, the least unseen prime), then
+`#{primes < Q} ≤ #{primes ≤ U} + p * U + 2`, i.e. `π(Q_N) ≤ π(U) + p U + 3`. -/
+theorem prime_frontier_count (p U N Q : ℕ) (hp : p.Prime) (hpU : p ≤ U)
+    (hU : ∀ j ≤ N, p ∣ x j → x j ≤ U) (hall : ∀ R, R.Prime → R < Q → Seen N R) :
+    ((Finset.range Q).filter Nat.Prime).card ≤
+      ((Finset.range (U + 1)).filter Nat.Prime).card + p * U + 2 := by
+  set S := (Finset.range Q).filter Nat.Prime
+  have hsplit := Finset.card_filter_add_card_filter_not (s := S) (fun R => R ≤ U)
+  have h1 : (S.filter (fun R => R ≤ U)).card ≤ ((Finset.range (U + 1)).filter Nat.Prime).card := by
+    apply Finset.card_le_card
+    intro R hR
+    simp only [S, Finset.mem_filter, Finset.mem_range] at hR ⊢
+    exact ⟨by omega, hR.1.2⟩
+  set D := (Finset.range N).filter (fun k => ∃ R, R.Prime ∧ U < R ∧ R ∣ x (k + 1) ∧ ¬ Seen k R)
+  set D3 := (Finset.range N).filter (fun k => k + 3 ≤ N ∧
+      ∃ R, R.Prime ∧ U < R ∧ R ∣ x (k + 1) ∧ ¬ Seen k R)
+  have h2 : (S.filter (fun R => ¬ R ≤ U)).card ≤ D.card := by
+    let f : ℕ → ℕ := fun R =>
+      if h : ∃ k < N, R ∣ x (k + 1) ∧ ¬ Seen k R then Classical.choose h else 0
+    have hf : ∀ R, R.Prime → U < R → R < Q →
+        f R < N ∧ R ∣ x (f R + 1) ∧ ¬ Seen (f R) R := by
+      intro R hR hRU hRQ
+      have h0 : ¬ Seen 0 R := by
+        intro h; have := seen_zero R hR h; have := hp.two_le; omega
+      have hex := debut_index N R hR (hall R hR hRQ) h0
+      simp only [f, dif_pos hex]
+      exact Classical.choose_spec hex
+    apply Finset.card_le_card_of_injOn f
+    · intro R hR
+      simp only [S, Finset.coe_filter, Finset.mem_filter, Finset.mem_range, Set.mem_setOf_eq] at hR
+      obtain ⟨⟨hRQ, hR⟩, hRU⟩ := hR
+      obtain ⟨a, b, c⟩ := hf R hR (by omega) hRQ
+      simp only [D, Finset.coe_filter, Finset.mem_range, Set.mem_setOf_eq]
+      exact ⟨a, R, hR, by omega, b, c⟩
+    · intro R hR R' hR' he
+      simp only [S, Finset.coe_filter, Finset.mem_filter, Finset.mem_range, Set.mem_setOf_eq] at hR hR'
+      obtain ⟨-, b, c⟩ := hf R hR.1.2 (by omega) hR.1.1
+      obtain ⟨-, b', c'⟩ := hf R' hR'.1.2 (by omega) hR'.1.1
+      rw [he] at b c
+      exact debut_unique _ R R' hR.1.2 hR'.1.2 b c b' c'
+  have h3 : D.card ≤ D3.card + 2 := by
+    have hsub : D ⊆ D3 ∪ Finset.Ico (N - 2) N := by
+      intro k hk
+      simp only [D, D3, Finset.mem_filter, Finset.mem_range, Finset.mem_union, Finset.mem_Ico] at hk ⊢
+      by_cases h : k + 3 ≤ N
+      · exact Or.inl ⟨hk.1, h, hk.2⟩
+      · exact Or.inr ⟨by omega, hk.1⟩
+    calc D.card ≤ (D3 ∪ Finset.Ico (N - 2) N).card := Finset.card_le_card hsub
+      _ ≤ D3.card + (Finset.Ico (N - 2) N).card := Finset.card_union_le _ _
+      _ ≤ D3.card + 2 := by simp only [Nat.card_Ico]; omega
+  have h4 : D3.card ≤ p * U := large_debuts_card p U N hp hpU hU
+  omega
+
+end OMA.S_oeis_a337276
+
+
+namespace OMA.S_oeis_a337276
+
+lemma primeCounting_eq_card (n : ℕ) :
+    Nat.primeCounting n = ((Finset.range (n + 1)).filter Nat.Prime).card := by
+  rw [Nat.primeCounting, Nat.primeCounting', Nat.count_eq_card_filter_range]
+
+/-- **Nichols Lemma 4.4, (4.2) with π**: `π(Q) ≤ π(U) + p U + 3` when `Q` is unseen-or-not but
+every smaller prime is seen by `N`. -/
+theorem primeCounting_frontier (p U N Q : ℕ) (hp : p.Prime) (hpU : p ≤ U)
+    (hU : ∀ j ≤ N, p ∣ x j → x j ≤ U) (hall : ∀ R, R.Prime → R < Q → Seen N R) :
+    Nat.primeCounting Q ≤ Nat.primeCounting U + p * U + 3 := by
+  have h := prime_frontier_count p U N Q hp hpU hU hall
+  rw [primeCounting_eq_card, primeCounting_eq_card]
+  have hsub : (Finset.range (Q + 1)).filter Nat.Prime ⊆
+      insert Q ((Finset.range Q).filter Nat.Prime) := by
+    intro R hR
+    simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_insert] at hR ⊢
+    by_cases hRQ : R = Q
+    · exact Or.inl hRQ
+    · exact Or.inr ⟨by omega, hR.2⟩
+  have := Finset.card_le_card hsub
+  have := Finset.card_insert_le Q ((Finset.range Q).filter Nat.Prime)
+  omega
+
+/-- **Nichols Lemma 4.4, (4.3) in explicit Chebyshev form** (Mathlib's `Chebyshev.psi_ge` and
+`psi_le_primeCounting_mul_log`): with `U ≥ p` bounding the `p`-multiples among `x 0..x N` and
+every prime below `Q` seen by `N`,
+`Q log 2 − log (Q + 1) ≤ ((p + 1) U + 4) · log Q`, so `Q ≪_p U log U`. -/
+theorem frontier_chebyshev (p U N Q : ℕ) (hp : p.Prime) (hpU : p ≤ U)
+    (hU : ∀ j ≤ N, p ∣ x j → x j ≤ U) (hall : ∀ R, R.Prime → R < Q → Seen N R) :
+    (Q : ℝ) * Real.log 2 - Real.log (Q + 1) ≤ (((p + 1) * U + 4 : ℕ) : ℝ) * Real.log Q := by
+  have h1 := primeCounting_frontier p U N Q hp hpU hU hall
+  have h2 : Nat.primeCounting U ≤ U + 1 := by
+    rw [primeCounting_eq_card]
+    calc _ ≤ (Finset.range (U + 1)).card := Finset.card_filter_le _ _
+      _ = U + 1 := Finset.card_range _
+  have h3 : Nat.primeCounting Q ≤ (p + 1) * U + 4 := by nlinarith
+  have hlog : 0 ≤ Real.log Q := Real.log_natCast_nonneg Q
+  calc (Q : ℝ) * Real.log 2 - Real.log (Q + 1) ≤ Chebyshev.psi Q := Chebyshev.psi_ge Q
+    _ ≤ (Nat.primeCounting Q : ℝ) * Real.log Q := Chebyshev.psi_le_primeCounting_mul_log Q
+    _ ≤ (((p + 1) * U + 4 : ℕ) : ℝ) * Real.log Q :=
+        mul_le_mul_of_nonneg_right (by exact_mod_cast h3) hlog
+
+/-- **Nichols Lemma 4.4, (4.4) input**: if `Q` is prime and unseen by `N`, every term of the
+prefix is below `Q²` (Lemma 2.4, already in `bound_of_unseen`). Combined with
+`frontier_chebyshev` this gives `M_N ≪_p U² log² U`. -/
+theorem prefix_bound_of_frontier (N Q : ℕ) (hQ : Q.Prime) (hQu : ¬ Seen N Q) :
+    ∀ y ∈ terms N, y < Q * Q := bound_of_unseen N Q hQ hQu
+
+end OMA.S_oeis_a337276
+
+
 #print axioms OMA.S_oeis_a337276.terms_succ_spec
 #print axioms OMA.S_oeis_a337276.every_prime_seen
 #print axioms OMA.S_oeis_a337276.debut_shape
@@ -1168,3 +1516,8 @@ end OMA.S_oeis_a337276
 #print axioms OMA.S_oeis_a337276.fcount_unbounded
 #print axioms OMA.S_oeis_a337276.fullStartFinite_of_properRatio
 #print axioms OMA.S_oeis_a337276.main_of_properRatio
+#print axioms OMA.S_oeis_a337276.large_debut_bounded
+#print axioms OMA.S_oeis_a337276.large_debuts_card
+#print axioms OMA.S_oeis_a337276.prime_frontier_count
+#print axioms OMA.S_oeis_a337276.primeCounting_frontier
+#print axioms OMA.S_oeis_a337276.frontier_chebyshev

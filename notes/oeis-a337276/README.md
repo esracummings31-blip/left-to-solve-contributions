@@ -21,6 +21,11 @@ Main results (here `x k` is A336957(k+2), the newest term of the prefix `terms k
   `proper_unbounded` (Cor 5.2), `sieve_family_historical` (combinatorial core of Lemma 5.4),
   `exchange_historical` (local core of Lemma 7.3), `eventual_cover` (Lemma 9.1 given the hypothesis),
   plus `terms_succ_spec` and `every_prime_seen`.
+- Nichols Lemma 4.4 (quantitative prime recurrence), unconditional: `large_debut_bounded` (Steps 1–3: a debut of a
+  prime Q > U at index k+1 forces x (k+3) ≤ p·U), `large_debuts_card` (Step 4), `primeCounting_frontier`
+  ((4.2): if every prime below Q is seen by N then π(Q) ≤ π(U) + p·U + 3, U = largest p-multiple so far),
+  `frontier_chebyshev` ((4.3) explicitly, via Mathlib's Chebyshev bounds: Q·log 2 − log(Q+1) ≤ ((p+1)U+4)·log Q),
+  and `prefix_bound_of_frontier` (Lemma 2.4 input to (4.4)).
 
 The remaining hypothesis, `ProperRatio` (Nichols' inequality (8.6)): for an omitted `m` with two distinct
 prime factors, if a `P(m)`-free term followed by a `P(m)`-full term happens infinitely often, then there is

@@ -57,3 +57,8 @@ Update ~9:05 PM CT: added (all check, standard axioms) `twoPrimes_x_succ` (every
 `historical` (Lemma 2.2), `exchange_historical` (Lemma 7.3 local core), `sieve_family_historical` (Lemma 5.4
 combinatorial core), `fcount_unbounded`, and the weaker hypothesis `ProperRatio` (Nichols (8.6) only):
 `fullStartFinite_of_properRatio`, `main_of_properRatio`. reduction.lean now 1170 lines.
+Update ~9:10 PM CT: Nichols Lemma 4.4 (quantitative prime recurrence) formalized unconditionally:
+`large_debut_bounded` (Steps 1–3), `large_debuts_card` (Step 4), `prime_frontier_count` / `primeCounting_frontier`
+((4.2): π(Q) ≤ π(U) + pU + 3), `frontier_chebyshev` ((4.3) in explicit Chebyshev form via Mathlib's
+`Chebyshev.psi_ge`, `psi_le_primeCounting_mul_log`): Q log 2 − log(Q+1) ≤ ((p+1)U+4) log Q.
+reduction.lean: 1523 lines, 32 #print axioms all [propext, Classical.choice, Quot.sound].

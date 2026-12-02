@@ -26,6 +26,10 @@ Main results (here `x k` is A336957(k+2), the newest term of the prefix `terms k
   ((4.2): if every prime below Q is seen by N then π(Q) ≤ π(U) + p·U + 3, U = largest p-multiple so far),
   `frontier_chebyshev` ((4.3) explicitly, via Mathlib's Chebyshev bounds: Q·log 2 − log(Q+1) ≤ ((p+1)U+4)·log Q),
   and `prefix_bound_of_frontier` (Lemma 2.4 input to (4.4)).
+- `alpha_gt_beta` (Lemma 8.4: with Σ_T = ∏_{t∈T} 1/(t−1), α_T = (3/16)(1/p+1/q), β_T = Σ_T·log(4/3), any
+  primes p < q in T give β_T < α_T), `fifo` (Lemma 2.7(1): same-support values are selected in increasing order),
+  `appears_of_frequent_support` (Lemma 2.7(2): a support selected infinitely often is saturated).
+- `check_output.txt`: the `lake env lean reduction.lean` output (35 `#print axioms` lines, all standard).
 
 The remaining hypothesis, `ProperRatio` (Nichols' inequality (8.6)): for an omitted `m` with two distinct
 prime factors, if a `P(m)`-free term followed by a `P(m)`-full term happens infinitely often, then there is

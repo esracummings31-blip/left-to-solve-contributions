@@ -62,3 +62,6 @@ Update ~9:10 PM CT: Nichols Lemma 4.4 (quantitative prime recurrence) formalized
 ((4.2): π(Q) ≤ π(U) + pU + 3), `frontier_chebyshev` ((4.3) in explicit Chebyshev form via Mathlib's
 `Chebyshev.psi_ge`, `psi_le_primeCounting_mul_log`): Q log 2 − log(Q+1) ≤ ((p+1)U+4) log Q.
 reduction.lean: 1523 lines, 32 #print axioms all [propext, Classical.choice, Quot.sound].
+Update ~9:12 PM CT: + `alpha_gt_beta` (Nichols Lemma 8.4: β_T < α_T with Σ_T = ∏ 1/(t−1), via log(4/3) < 5/16),
+`fifo` (Lemma 2.7(1), exact-support FIFO), `appears_of_frequent_support` (Lemma 2.7(2)).
+reduction.lean: 1676 lines, 35 #print axioms all [propext, Classical.choice, Quot.sound] (check_output.txt).

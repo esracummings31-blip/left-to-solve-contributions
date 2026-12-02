@@ -11,7 +11,6 @@ Chain: ProperRatio → FullStartFinite → EpisodeExclusion → surjectivity →
 (also ProperExcess → FullStartFinite). -/
 
 
-
 namespace OMA.S_oeis_a337276
 
 /-- Invariant of the prefix lists: newest-first list of length ≥ 2, positive entries,
@@ -1489,6 +1488,157 @@ theorem prefix_bound_of_frontier (N Q : ℕ) (hQ : Q.Prime) (hQu : ¬ Seen N Q) 
 end OMA.S_oeis_a337276
 
 
+namespace OMA.S_oeis_a337276
+
+/-- `Σ_T = ∏_{t∈T} 1/(t-1)` (Nichols (8.1)). -/
+noncomputable def SigmaT (T : Finset ℕ) : ℝ := ∏ t ∈ T, (1 / ((t : ℝ) - 1))
+
+/-- `α_T = (3/16)(1/p + 1/q)` and `β_T = Σ_T log(4/3)` (Nichols (8.2)). -/
+noncomputable def alphaT (p q : ℕ) : ℝ := 3 / 16 * (1 / (p : ℝ) + 1 / (q : ℝ))
+noncomputable def betaT (T : Finset ℕ) : ℝ := SigmaT T * Real.log (4 / 3)
+
+lemma log_four_thirds_lt : Real.log (4 / 3) < 5 / 16 := by
+  rw [Real.log_lt_iff_lt_exp (by norm_num)]
+  have := Real.quadratic_le_exp_of_nonneg (show (0 : ℝ) ≤ 5 / 16 by norm_num)
+  norm_num at this ⊢
+  linarith
+
+/-- **Nichols Lemma 8.4**: for a finite set `T` of primes containing `p < q`, `α_T > β_T`
+(only `p, q ∈ T` and `p < q` are used; every other factor of `Σ_T` is at most 1). -/
+theorem alpha_gt_beta (T : Finset ℕ) (hT : ∀ t ∈ T, t.Prime) (p q : ℕ) (hp : p ∈ T) (hq : q ∈ T)
+    (hpq : p < q) : betaT T < alphaT p q := by
+  classical
+  have hp2 : 2 ≤ p := (hT p hp).two_le
+  have hq3 : 3 ≤ q := by have := (hT q hq).two_le; omega
+  have hsub : ({p, q} : Finset ℕ) ⊆ T := by
+    intro t ht; simp only [Finset.mem_insert, Finset.mem_singleton] at ht
+    rcases ht with rfl | rfl <;> assumption
+  have hfac : ∀ t ∈ T, 0 < 1 / ((t : ℝ) - 1) ∧ 1 / ((t : ℝ) - 1) ≤ 1 := by
+    intro t ht
+    have : (2 : ℝ) ≤ t := by exact_mod_cast (hT t ht).two_le
+    constructor
+    · apply div_pos one_pos; linarith
+    · rw [div_le_one (by linarith)]; linarith
+  have hrest : ∏ t ∈ T \ {p, q}, (1 / ((t : ℝ) - 1)) ≤ 1 :=
+    Finset.prod_le_one (fun t ht => (hfac t (Finset.mem_sdiff.1 ht).1).1.le)
+      (fun t ht => (hfac t (Finset.mem_sdiff.1 ht).1).2)
+  have hpos : 0 < ∏ t ∈ T, (1 / ((t : ℝ) - 1)) := Finset.prod_pos (fun t ht => (hfac t ht).1)
+  have hpqprod : ∏ t ∈ ({p, q} : Finset ℕ), (1 / ((t : ℝ) - 1)) =
+      1 / ((p : ℝ) - 1) * (1 / ((q : ℝ) - 1)) := by
+    rw [Finset.prod_pair (by omega)]
+  have hSigma : SigmaT T ≤ 1 / ((p : ℝ) - 1) * (1 / ((q : ℝ) - 1)) := by
+    unfold SigmaT
+    rw [← Finset.prod_sdiff hsub, hpqprod]
+    have h0 : 0 ≤ 1 / ((p : ℝ) - 1) * (1 / ((q : ℝ) - 1)) := by
+      have : (2 : ℝ) ≤ p := by exact_mod_cast hp2
+      have : (3 : ℝ) ≤ q := by exact_mod_cast hq3
+      exact mul_nonneg (div_nonneg zero_le_one (by linarith)) (div_nonneg zero_le_one (by linarith))
+    calc _ ≤ 1 * (1 / ((p : ℝ) - 1) * (1 / ((q : ℝ) - 1))) :=
+          mul_le_mul_of_nonneg_right hrest h0
+      _ = _ := one_mul _
+  have hP : (2 : ℝ) ≤ p := by exact_mod_cast hp2
+  have hQ : (3 : ℝ) ≤ q := by exact_mod_cast hq3
+  have hPQ : (p : ℝ) + 1 ≤ q := by exact_mod_cast hpq
+  have hlog := log_four_thirds_lt
+  have hlog0 : 0 < Real.log (4 / 3) := Real.log_pos (by norm_num)
+  have hSpos : 0 < SigmaT T := hpos
+  unfold betaT alphaT
+  -- β < Σ · 5/16 ≤ 5 / (16 (p-1)(q-1)) ≤ (3/16)(1/p + 1/q)
+  have step1 : SigmaT T * Real.log (4 / 3) < SigmaT T * (5 / 16) :=
+    mul_lt_mul_of_pos_left hlog hSpos
+  have step2 : SigmaT T * (5 / 16) ≤ 1 / ((p : ℝ) - 1) * (1 / ((q : ℝ) - 1)) * (5 / 16) :=
+    mul_le_mul_of_nonneg_right hSigma (by norm_num)
+  have step3 : 1 / ((p : ℝ) - 1) * (1 / ((q : ℝ) - 1)) * (5 / 16) ≤
+      3 / 16 * (1 / (p : ℝ) + 1 / (q : ℝ)) := by
+    have hp1 : 0 < (p : ℝ) - 1 := by linarith
+    have hq1 : 0 < (q : ℝ) - 1 := by linarith
+    have hp0 : 0 < (p : ℝ) := by linarith
+    have hq0 : 0 < (q : ℝ) := by linarith
+    rw [div_mul_div_comm, one_mul, div_add_div _ _ hp0.ne' hq0.ne', one_mul, mul_one,
+      div_mul_eq_mul_div, one_mul, mul_div_assoc', div_le_div_iff₀ (by positivity) (by positivity)]
+    nlinarith [mul_pos hp1 hq1, mul_le_mul hP hQ (by norm_num) (by linarith)]
+  linarith
+
+end OMA.S_oeis_a337276
+
+
+namespace OMA.S_oeis_a337276
+
+/-- Same prime support. -/
+def SameSupport (a b : ℕ) : Prop := ∀ q, q.Prime → (q ∣ a ↔ q ∣ b)
+
+lemma one_lt_gcd_iff {m y : ℕ} (hy : 0 < y) :
+    1 < Nat.gcd m y ↔ ∃ q, q.Prime ∧ q ∣ m ∧ q ∣ y := by
+  constructor
+  · intro h
+    obtain ⟨q, hq, hqd⟩ := Nat.exists_prime_and_dvd (ne_of_gt h)
+    exact ⟨q, hq, hqd.trans (Nat.gcd_dvd_left _ _), hqd.trans (Nat.gcd_dvd_right _ _)⟩
+  · rintro ⟨q, hq, hqm, hqy⟩
+    have := Nat.le_of_dvd (Nat.gcd_pos_of_pos_right _ hy) (Nat.dvd_gcd hqm hqy)
+    have := hq.two_le; omega
+
+lemma coprime_iff_primes {m y : ℕ} : Nat.Coprime m y ↔ ∀ q, q.Prime → q ∣ m → ¬ q ∣ y := by
+  constructor
+  · intro h q hq hqm hqy
+    have := Nat.dvd_gcd hqm hqy
+    rw [h] at this
+    exact hq.one_lt.ne' (Nat.dvd_one.mp this)
+  · intro h; exact Nat.coprime_of_dvd fun q hq hqm hqy => h q hq hqm hqy
+
+/-- Local admissibility depends only on prime support. -/
+lemma adm_of_sameSupport (k a b : ℕ) (hab : SameSupport a b) (_ha : 0 < a) (hb : b ∉ terms k)
+    (hadm : Adm (terms k) a) : Adm (terms k) b ∨ b = 0 := by
+  rcases Nat.eq_zero_or_pos b with h0 | hbpos
+  · exact Or.inr h0
+  left
+  obtain ⟨-, -, hg0, hg1, r, hr, hra, hrn⟩ := hadm
+  have hy0 : 0 < (terms k).getD 0 0 := pos_of_mem (getD0_mem k)
+  refine ⟨hbpos, hb, ?_, ?_, r, hr, (hab r hr).1 hra, hrn⟩
+  · obtain ⟨q, hq, hqa, hqy⟩ := (one_lt_gcd_iff hy0).1 hg0
+    exact (one_lt_gcd_iff hy0).2 ⟨q, hq, (hab q hq).1 hqa, hqy⟩
+  · have h1 : Nat.Coprime a ((terms k).getD 1 0) := hg1
+    show Nat.Coprime b ((terms k).getD 1 0)
+    rw [coprime_iff_primes] at h1 ⊢
+    intro q hq hqb
+    exact h1 q hq ((hab q hq).2 hqb)
+
+/-- **Nichols Lemma 2.7(1) (exact-support FIFO)**: if `m₁ < m₂` have the same prime support and
+`m₂` is selected at index `k + 1`, then `m₁` was selected earlier. -/
+theorem fifo (k m1 m2 : ℕ) (h12 : m1 < m2) (hsup : SameSupport m1 m2) (hm1 : 0 < m1)
+    (hsel : x (k + 1) = m2) : ∃ j ≤ k, x j = m1 := by
+  have hadm2 : Adm (terms k) m2 := hsel ▸ x_succ_adm k
+  by_cases hmem : m1 ∈ terms k
+  · rcases (mem_terms k m1).1 hmem with h1 | ⟨j, hj, hjx⟩
+    · -- m1 = 1 has empty support, but m2 has a prime factor
+      obtain ⟨-, -, -, -, r, hr, hrd, -⟩ := hadm2
+      have := (hsup r hr).2 hrd
+      rw [h1] at this
+      exact absurd (Nat.dvd_one.mp this) hr.one_lt.ne'
+    · exact ⟨j, hj, hjx.symm⟩
+  · have hsup' : SameSupport m2 m1 := fun q hq => (hsup q hq).symm
+    rcases adm_of_sameSupport k m2 m1 hsup' (by omega) hmem hadm2 with hadm1 | h0
+    · have := x_succ_le k m1 hadm1; omega
+    · omega
+
+/-- **Nichols Lemma 2.7(2)**: if terms with the exact support of `m` are selected infinitely
+often, then `m` itself occurs. -/
+theorem appears_of_frequent_support (m : ℕ) (hm : 0 < m)
+    (hinf : ∀ K, ∃ k ≥ K, SameSupport m (x (k + 1))) : Appears m := by
+  by_contra hna
+  apply not_frequently_bounded (m + 1)
+  intro K
+  obtain ⟨k, hk, hs⟩ := hinf K
+  refine ⟨k + 1, by omega, ?_⟩
+  by_contra hle
+  rcases Nat.lt_or_ge m (x (k + 1)) with hlt | hge
+  · obtain ⟨j, -, hj⟩ := fifo k m (x (k + 1)) hlt hs hm rfl
+    exact hna ⟨j, hj ▸ x_mem j j le_rfl⟩
+  · have : x (k + 1) = m := by omega
+    exact hna ⟨k + 1, this ▸ x_mem (k + 1) (k + 1) le_rfl⟩
+
+end OMA.S_oeis_a337276
+
+
 #print axioms OMA.S_oeis_a337276.terms_succ_spec
 #print axioms OMA.S_oeis_a337276.every_prime_seen
 #print axioms OMA.S_oeis_a337276.debut_shape
@@ -1521,3 +1671,6 @@ end OMA.S_oeis_a337276
 #print axioms OMA.S_oeis_a337276.prime_frontier_count
 #print axioms OMA.S_oeis_a337276.primeCounting_frontier
 #print axioms OMA.S_oeis_a337276.frontier_chebyshev
+#print axioms OMA.S_oeis_a337276.alpha_gt_beta
+#print axioms OMA.S_oeis_a337276.fifo
+#print axioms OMA.S_oeis_a337276.appears_of_frequent_support

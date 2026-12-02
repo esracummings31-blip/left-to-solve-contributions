@@ -1,0 +1,50 @@
+warning: mathlib: repository '/workspace/lefttosolve/fc/.lake/packages/mathlib' has local changes
+/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:65:10: warning: `Nat.Coprime.mul` has been deprecated: Use `Nat.Coprime.mul_left` instead
+/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:140:10: warning: `Nat.Coprime.mul` has been deprecated: Use `Nat.Coprime.mul_left` instead
+/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:892:4: warning: `Nat.Coprime.mul` has been deprecated: Use `Nat.Coprime.mul_left` instead
+/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:922:14: warning: `Nat.Coprime.mul` has been deprecated: Use `Nat.Coprime.mul_left` instead
+/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:1033:12: warning: `Nat.Coprime.mul` has been deprecated: Use `Nat.Coprime.mul_left` instead
+/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:1033:29: warning: `Nat.Coprime.mul` has been deprecated: Use `Nat.Coprime.mul_left` instead
+/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:1070:12: warning: `Nat.Coprime.mul` has been deprecated: Use `Nat.Coprime.mul_left` instead
+/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:1258:16: warning: `Nat.Coprime.mul` has been deprecated: Use `Nat.Coprime.mul_left` instead
+/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:1285:16: warning: `Nat.Coprime.mul` has been deprecated: Use `Nat.Coprime.mul_left` instead
+/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:1312:12: warning: `Nat.Coprime.mul` has been deprecated: Use `Nat.Coprime.mul_left` instead
+/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:1331:58: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:1412:76: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:1415:57: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:1418:76: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+'OMA.S_oeis_a337276.terms_succ_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.every_prime_seen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.debut_shape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.debut_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.prime_recurs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.eventual_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.surjective_of_episodeExclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.main_of_episodeExclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.cutoff_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.full_return' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.episode_grammar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.episodeExclusion_of_fullStartFinite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.main_of_fullStartFinite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.cnt_eq_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.proper_le_full_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.fullStartFinite_of_properExcess' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.main_of_properExcess' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.near_height_replacement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.full_envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.proper_unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.twoPrimes_x_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.historical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.exchange_historical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.sieve_family_historical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.fcount_unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.fullStartFinite_of_properRatio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.main_of_properRatio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.large_debut_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.large_debuts_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.prime_frontier_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.primeCounting_frontier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.frontier_chebyshev' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.alpha_gt_beta' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.fifo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.appears_of_frequent_support' depends on axioms: [propext, Classical.choice, Quot.sound]

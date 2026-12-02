@@ -279,10 +279,19 @@ Status update ~1:20 CT:
   "only a mis-stated version proved". OeisA108866.conjecture: open core is Wieferich-type (crowded notes; R1.H1–H3,
   R2.H1–H2 open). Triaged OeisA153330.conjecture3 (statement correct; no counterexample to 2·10^7; open
   Collatz-structure problem): hard/OeisA153330.conjecture3/prior.md. No proof, no lease, no PR. Usage 38.8% at 1:20 CT.
-  Collatz-structure problem): hard/OeisA153330.conjecture3/prior.md. No proof, no lease, no PR. Usage 38.8% at 1:20 CT.
 
 Session 2 on oeis-a337276 (8:52 PM CT Dec 1, usage-splurge run; only this problem):
 - hard/oeis-a337276/reduction.lean (checks; axioms propext/Classical.choice/Quot.sound; no sorry): elementary part of
   Nichols arXiv:2609.18054 formalized on the corrected statement; `main_of_properExcess` proves corrected `main`
   from the named hypothesis `ProperExcess` (analytic counting step, PNT/Mertens). Conjecture NOT proved unconditionally.
 - Pushed to left-to-solve-contributions notes/oeis-a337276/ (README, prior.md, reduction.lean). No PR, no site submission.
+
+## 2026-12-01 evening splurge (8:52 PM CT start; cap 93% / 10:15 PM)
+- OeisA108866 steps: kernel-checked (standard axioms) `upstream_R2_H1_iff_W5` and `upstream_R1_H1_of_W5` in
+  hard/OeisA108866.R2.H1/R2H1_iff.lean, linked to the exact merged R1/R2 reduction definitions (built locally from
+  upstream main). R2.H1 ⟺ W5 (no prime p>3 with p^5 | num F(p)); W5 ⇒ R1.H1. Builds on kumagi's Core.lean.
+  W5 is open (Wolstenholme-type); numerics: v_p = 2 for all 5 ≤ p < 50000 except p = 7, 16843 (v_p = 3).
+  Not a proof of any step; not submitted (desk queue_full). No lease, no PR.
+- Candidates triaged and skipped: oeis-a214625 (open dynamical primes, reductions #114223/#138179 open),
+  oeis-a366417 (needs modularity of X0(11)), Erdos940 R2.H3 (needs Heath-Brown), Erdos11 finite_bound2 steps
+  (huge finite computation), Erdos1182 R2.H2 (large Ramsey certificate), Green65 R1.H2 (analytic).

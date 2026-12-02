@@ -16,6 +16,8 @@ warning: mathlib: repository '/workspace/lefttosolve/fc/.lake/packages/mathlib' 
 /workspace/lefttosolve/hard/oeis-a337276/reduction.lean:1897:52: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
 /workspace/lefttosolve/hard/oeis-a337276/reduction.lean:1899:52: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
 /workspace/lefttosolve/hard/oeis-a337276/reduction.lean:1902:52: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:2022:12: warning: `Nat.Coprime.mul` has been deprecated: Use `Nat.Coprime.mul_left` instead
+/workspace/lefttosolve/hard/oeis-a337276/reduction.lean:2032:12: warning: `Nat.Coprime.mul` has been deprecated: Use `Nat.Coprime.mul_left` instead
 'OMA.S_oeis_a337276.terms_succ_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
 'OMA.S_oeis_a337276.every_prime_seen' depends on axioms: [propext, Classical.choice, Quot.sound]
 'OMA.S_oeis_a337276.debut_shape' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -59,3 +61,4 @@ warning: mathlib: repository '/workspace/lefttosolve/fc/.lake/packages/mathlib' 
 'OMA.S_oeis_a337276.wolley_eq_seqA' depends on axioms: [propext, Classical.choice, Quot.sound]
 'OMA.S_oeis_a337276.repeated_large_primes' depends on axioms: [propext, Classical.choice, Quot.sound]
 'OMA.S_oeis_a337276.pcount_ge_sieve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a337276.continuation_exists' depends on axioms: [propext, Classical.choice, Quot.sound]

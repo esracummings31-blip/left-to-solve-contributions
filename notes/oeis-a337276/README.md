@@ -34,11 +34,12 @@ Main results (here `x k` is A336957(k+2), the newest term of the prefix `terms k
 - Faithfulness of the corrected statement: `novelty_forced` (Lemma 2.1, "only if": in any infinite valid sequence
   novelty holds), `seqA_valid` and `seqA_lex_least` (the formal sequence is valid and, among all infinite valid
   sequences 1, 2, ... agreeing with it so far, its next term is least, i.e. it is the lexicographically earliest
-  one, A336957's definition), `wolley_eq_seqA`.
+  one, A336957's definition), `wolley_eq_seqA`, and `continuation_exists` (Lemma 2.1 "if": a valid finite
+  prefix whose last term is novel extends to an infinite valid sequence).
 - `pcount_ge_sieve` (Lemma 5.4, counting core: the number of proper terms so far is at least
   #{u : 1 < u, t·u < H, gcd(u, m·A·V) = 1}; Nichols' Mertens-based lower bound for that sieve count is not done).
 - `repeated_large_primes` (Lemma 6.3, explicit: at most X/Y integers n ≤ X are divisible by r² for a prime r > Y).
-- `check_output.txt`: the `lake env lean reduction.lean` output (43 `#print axioms` lines, all
+- `check_output.txt`: the `lake env lean reduction.lean` output (44 `#print axioms` lines, all
   `[propext, Classical.choice, Quot.sound]`).
 
 The remaining hypothesis, `ProperRatio` (Nichols' inequality (8.6)): for an omitted `m` with two distinct

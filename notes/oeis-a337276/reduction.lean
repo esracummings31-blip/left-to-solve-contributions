@@ -1909,6 +1909,147 @@ theorem pcount_ge_sieve (m t q : ℕ) (ht : t.Prime) (hq : q.Prime) (htq : t ≠
 end OMA.S_oeis_a337276
 
 
+namespace OMA.S_oeis_a337276
+
+/-- Primes above `M`: `bigP M i` is the `(M+1+i)`-th prime; strictly increasing, all `> M`. -/
+noncomputable def bigP (M i : ℕ) : ℕ := Nat.nth Nat.Prime (M + 1 + i)
+
+lemma bigP_prime (M i : ℕ) : (bigP M i).Prime :=
+  Nat.nth_mem_of_infinite Nat.infinite_setOfPred_prime _
+
+lemma bigP_strictMono (M : ℕ) : StrictMono (bigP M) := fun _ _ h =>
+  Nat.nth_strictMono Nat.infinite_setOfPred_prime (by omega)
+
+lemma bigP_gt (M i : ℕ) : M < bigP M i :=
+  lt_of_lt_of_le (by omega) (Nat.le_nth fun hf => absurd hf Nat.infinite_setOfPred_prime)
+
+/-- The tail `r·P₀, P₀P₁, P₁P₂, …` of Nichols' Lemma 2.1 construction. -/
+noncomputable def tailT (M r : ℕ) : ℕ → ℕ
+  | 0 => r * bigP M 0
+  | a + 1 => bigP M a * bigP M (a + 1)
+
+lemma tailT_factor (M r : ℕ) (hr : r.Prime) (a q : ℕ) (hq : q.Prime) (hd : q ∣ tailT M r a) :
+    q = r ∨ ∃ i ≤ a, q = bigP M i := by
+  rcases a with _ | a
+  · rcases (Nat.Prime.dvd_mul hq).1 hd with h | h
+    · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hq hr).1 h)
+    · exact Or.inr ⟨0, le_rfl, (Nat.prime_dvd_prime_iff_eq hq (bigP_prime M 0)).1 h⟩
+  · rcases (Nat.Prime.dvd_mul hq).1 hd with h | h
+    · exact Or.inr ⟨a, by omega, (Nat.prime_dvd_prime_iff_eq hq (bigP_prime M a)).1 h⟩
+    · exact Or.inr ⟨a + 1, le_rfl, (Nat.prime_dvd_prime_iff_eq hq (bigP_prime M (a + 1))).1 h⟩
+
+lemma bigP_dvd_tailT (M r a : ℕ) : bigP M a ∣ tailT M r a := by
+  rcases a with _ | a
+  · exact dvd_mul_left _ _
+  · exact dvd_mul_left _ _
+
+lemma tailT_pos (M r : ℕ) (hr : r.Prime) (a : ℕ) : 0 < tailT M r a := by
+  rcases a with _ | a
+  · exact Nat.mul_pos hr.pos (bigP_prime M 0).pos
+  · exact Nat.mul_pos (bigP_prime M a).pos (bigP_prime M (a + 1)).pos
+
+lemma bigP_not_dvd_tailT (M r : ℕ) (hr : r.Prime) (hrM : r ≤ M) {a a' : ℕ} (h : a < a') :
+    ¬ bigP M a' ∣ tailT M r a := by
+  intro hd
+  rcases tailT_factor M r hr a _ (bigP_prime M a') hd with h1 | ⟨i, hi, h1⟩
+  · have := bigP_gt M a'; omega
+  · have := bigP_strictMono M (show i < a' by omega); omega
+
+lemma tailT_injective (M r : ℕ) (hr : r.Prime) (hrM : r ≤ M) : Function.Injective (tailT M r) := by
+  intro a a' he
+  rcases lt_trichotomy a a' with h | h | h
+  · exact absurd (he ▸ bigP_dvd_tailT M r a') (bigP_not_dvd_tailT M r hr hrM h)
+  · exact h
+  · exact absurd (he.symm ▸ bigP_dvd_tailT M r a) (bigP_not_dvd_tailT M r hr hrM h)
+
+/-- **Nichols Lemma 2.1, "if" direction**: a finite valid prefix `b 0..b (n+2)` (starting `1, 2`,
+distinct positive terms, overlap and lag-two coprimality) whose last term has a prime `r` not
+dividing the previous term extends to an infinite valid sequence. -/
+theorem continuation_exists (b : ℕ → ℕ) (n : ℕ) (hb0 : b 0 = 1) (hb1 : b 1 = 2)
+    (hinj : ∀ i ≤ n + 2, ∀ j ≤ n + 2, b i = b j → i = j) (hpos : ∀ i ≤ n + 2, 0 < b i)
+    (hcond : ∀ i ≤ n, 1 < Nat.gcd (b (i + 2)) (b (i + 1)) ∧ Nat.gcd (b (i + 2)) (b i) = 1)
+    (r : ℕ) (hr : r.Prime) (hrd : r ∣ b (n + 2)) (hrn : ¬ r ∣ b (n + 1)) :
+    ∃ c : ℕ → ℕ, ValidSeq c ∧ ∀ i ≤ n + 2, c i = b i := by
+  classical
+  -- bound M for the prefix and r
+  let M := r + ∑ i ∈ Finset.range (n + 3), b i
+  have hbM : ∀ i ≤ n + 2, b i ≤ M := fun i hi =>
+    le_trans (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_range.2 (by omega)))
+      (Nat.le_add_left _ _)
+  have hrM : r ≤ M := Nat.le_add_right _ _
+  have hPb : ∀ a, ∀ i ≤ n + 2, ¬ bigP M a ∣ b i := fun a i hi hd => by
+    have := Nat.le_of_dvd (hpos i hi) hd; have := hbM i hi; have := bigP_gt M a; omega
+  let c : ℕ → ℕ := fun i => if i ≤ n + 2 then b i else tailT M r (i - (n + 3))
+  have hc_pre : ∀ i ≤ n + 2, c i = b i := fun i hi => if_pos hi
+  have hc_tail : ∀ a, c (n + 3 + a) = tailT M r a := fun a => by
+    simp only [c, if_neg (show ¬ n + 3 + a ≤ n + 2 by omega)]; congr 1; omega
+  refine ⟨c, ⟨?_, ?_, ?_, ?_, ?_⟩, hc_pre⟩
+  · rw [hc_pre 0 (by omega)]; exact hb0
+  · rw [hc_pre 1 (by omega)]; exact hb1
+  · intro i j he
+    rcases Nat.lt_or_ge i (n + 3) with hi | hi <;> rcases Nat.lt_or_ge j (n + 3) with hj | hj
+    · rw [hc_pre i (by omega), hc_pre j (by omega)] at he; exact hinj i (by omega) j (by omega) he
+    · obtain ⟨a, rfl⟩ : ∃ a, j = n + 3 + a := ⟨j - (n + 3), by omega⟩
+      rw [hc_pre i (by omega), hc_tail] at he
+      exact absurd (he ▸ bigP_dvd_tailT M r a) (hPb a i (by omega))
+    · obtain ⟨a, rfl⟩ : ∃ a, i = n + 3 + a := ⟨i - (n + 3), by omega⟩
+      rw [hc_pre j (by omega), hc_tail] at he
+      exact absurd (he.symm ▸ bigP_dvd_tailT M r a) (hPb a j (by omega))
+    · obtain ⟨a, rfl⟩ : ∃ a, i = n + 3 + a := ⟨i - (n + 3), by omega⟩
+      obtain ⟨a', rfl⟩ : ∃ a', j = n + 3 + a' := ⟨j - (n + 3), by omega⟩
+      rw [hc_tail, hc_tail] at he
+      rw [tailT_injective M r hr hrM he]
+  · intro i
+    rcases Nat.lt_or_ge i (n + 3) with hi | hi
+    · rw [hc_pre i (by omega)]; exact hpos i (by omega)
+    · obtain ⟨a, rfl⟩ : ∃ a, i = n + 3 + a := ⟨i - (n + 3), by omega⟩
+      rw [hc_tail]; exact tailT_pos M r hr a
+  · intro i
+    have gcd_gt : ∀ {u v w : ℕ}, w.Prime → w ∣ u → w ∣ v → 0 < v → 1 < Nat.gcd u v :=
+      fun hw hu hv hv0 => by
+        have := Nat.le_of_dvd (Nat.gcd_pos_of_pos_right _ hv0) (Nat.dvd_gcd hu hv)
+        have := hw.two_le; omega
+    rcases Nat.lt_or_ge i (n + 1) with hi | hi
+    · rw [hc_pre (i + 2) (by omega), hc_pre (i + 1) (by omega), hc_pre i (by omega)]
+      exact hcond i (by omega)
+    rcases Nat.lt_or_ge i (n + 2) with hi2 | hi2
+    · -- i = n + 1
+      have : i = n + 1 := by omega
+      subst this
+      rw [show n + 1 + 2 = n + 3 + 0 by omega, hc_tail, hc_pre (n + 1 + 1) (by omega),
+        hc_pre (n + 1) (by omega)]
+      refine ⟨gcd_gt hr (dvd_mul_right _ _) hrd (hpos _ (by omega)), ?_⟩
+      exact Nat.Coprime.mul ((Nat.Prime.coprime_iff_not_dvd hr).mpr hrn)
+        ((Nat.Prime.coprime_iff_not_dvd (bigP_prime M 0)).mpr (hPb 0 (n + 1) (by omega)))
+    rcases Nat.lt_or_ge i (n + 3) with hi3 | hi3
+    · -- i = n + 2
+      have : i = n + 2 := by omega
+      subst this
+      rw [show n + 2 + 2 = n + 3 + 1 by omega, show n + 2 + 1 = n + 3 + 0 by omega, hc_tail,
+        hc_tail, hc_pre (n + 2) le_rfl]
+      refine ⟨gcd_gt (bigP_prime M 0) (dvd_mul_right _ _) (dvd_mul_left _ _)
+        (tailT_pos M r hr 0), ?_⟩
+      exact Nat.Coprime.mul
+        ((Nat.Prime.coprime_iff_not_dvd (bigP_prime M 0)).mpr (hPb 0 (n + 2) le_rfl))
+        ((Nat.Prime.coprime_iff_not_dvd (bigP_prime M 1)).mpr (hPb 1 (n + 2) le_rfl))
+    · obtain ⟨a, rfl⟩ : ∃ a, i = n + 3 + a := ⟨i - (n + 3), by omega⟩
+      rw [show n + 3 + a + 2 = n + 3 + (a + 2) by omega,
+        show n + 3 + a + 1 = n + 3 + (a + 1) by omega, hc_tail, hc_tail, hc_tail]
+      refine ⟨gcd_gt (bigP_prime M (a + 1)) (dvd_mul_right _ _) (dvd_mul_left _ _)
+        (tailT_pos M r hr (a + 1)), ?_⟩
+      show Nat.Coprime (tailT M r (a + 2)) (tailT M r a)
+      rw [coprime_iff_primes]
+      intro q hq hq1 hq2
+      have hq1' : q ∣ bigP M (a + 1) * bigP M (a + 2) := hq1
+      rcases (Nat.Prime.dvd_mul hq).1 hq1' with h | h
+      · rw [(Nat.prime_dvd_prime_iff_eq hq (bigP_prime M (a + 1))).1 h] at hq2
+        exact bigP_not_dvd_tailT M r hr hrM (show a < a + 1 by omega) hq2
+      · rw [(Nat.prime_dvd_prime_iff_eq hq (bigP_prime M (a + 2))).1 h] at hq2
+        exact bigP_not_dvd_tailT M r hr hrM (show a < a + 2 by omega) hq2
+
+end OMA.S_oeis_a337276
+
+
 #print axioms OMA.S_oeis_a337276.terms_succ_spec
 #print axioms OMA.S_oeis_a337276.every_prime_seen
 #print axioms OMA.S_oeis_a337276.debut_shape
@@ -1952,3 +2093,4 @@ end OMA.S_oeis_a337276
 #print axioms OMA.S_oeis_a337276.wolley_eq_seqA
 #print axioms OMA.S_oeis_a337276.repeated_large_primes
 #print axioms OMA.S_oeis_a337276.pcount_ge_sieve
+#print axioms OMA.S_oeis_a337276.continuation_exists

@@ -71,3 +71,4 @@ formal sequence = lexicographically earliest infinite valid sequence), `wolley_e
 reduction.lean: 1836 lines, 41 #print axioms all [propext, Classical.choice, Quot.sound].
 Update ~9:21 PM CT: + `repeated_large_primes` (Lemma 6.3 explicit: #{n ≤ X : r² | n for a prime r > Y} ≤ X/Y). 1913 lines, 42 #print axioms all standard.
 Update ~9:23 PM CT: + `pcount_ge_sieve` (Lemma 5.4 counting core: P_{k+1} ≥ #{u : 1<u, t·u < H, gcd(u, m·A·V)=1}). 1954 lines, 43 #print axioms all standard. Usage 41.5% at 9:22 PM CT.
+Update ~9:25 PM CT: + `continuation_exists` (Lemma 2.1 'if' direction: a valid finite prefix whose last term is novel extends to an infinite valid sequence via r·P0, P0·P1, P1·P2, …). 44 #print axioms all standard.

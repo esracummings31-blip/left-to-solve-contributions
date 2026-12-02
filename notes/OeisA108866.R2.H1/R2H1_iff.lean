@@ -1150,3 +1150,34 @@ theorem upstream_R1_H1_of_W5 (h : A108866Core.W5) : OMA.R_OeisA108866_conjecture
 
 #print axioms upstream_R2_H1_iff_W5
 #print axioms upstream_R1_H1_of_W5
+
+/-- R1.H2 follows from the cube condition C3: no prime p > 3 has p^3 ∣ num F(m) for some 1 < m < p
+(via kumagi's `cofactor_obstruction`; the hypotheses `remaining` and `p ∣ num F(m)` are not even needed
+beyond `p > 3`). -/
+theorem upstream_R1_H2_of_C3
+    (hC : ∀ p m : ℕ, p.Prime → 3 < p → 1 < m → m < p → ¬ p ^ 3 ∣ (OeisA108866.ratExpression m).num.natAbs) :
+    OMA.R_OeisA108866_conjecture_R1.H2 := by
+  unfold OMA.R_OeisA108866_conjecture_R1.H2
+  intro leadingSum digitTest clean passes primePower remaining p m hp hm1 hmp hrem _ hpass
+  have h2 : ¬ 2 ∣ p * m := hrem.1
+  have h3 : ¬ 3 ∣ p * m := hrem.2.1
+  have hp3 : 3 < p := by
+    have := hp.two_le
+    by_contra hcon
+    interval_cases p
+    · exact h2 (dvd_mul_right 2 m)
+    · exact h3 (dvd_mul_right 3 m)
+  have : Fact p.Prime := ⟨hp⟩
+  have hd : (((p * m : ℕ) : ℤ) ^ 2) ∣ (OeisA108866.ratExpression (p * m)).num :=
+    Int.modEq_zero_iff_dvd.mp hpass
+  have hd' : p ^ (2 * 1) ∣ (OeisA108866.ratExpression (m * p ^ 1)).num.natAbs := by
+    have h := Int.natAbs_dvd_natAbs.mpr hd
+    rw [show m * p ^ 1 = p * m by ring]
+    refine dvd_trans ?_ h
+    rw [Int.natAbs_pow, Int.natAbs_natCast, mul_pow]
+    exact dvd_mul_right _ _
+  exact hC p m hp hp3 hm1 hmp
+    (A108866Core.cofactor_obstruction p m 1 hp3 (by omega)
+      (fun h => absurd (Nat.le_of_dvd (by omega) h) (by omega)) (by norm_num) hd')
+
+#print axioms upstream_R1_H2_of_C3

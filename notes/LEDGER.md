@@ -291,7 +291,8 @@ Session 2 on oeis-a337276 (8:52 PM CT Dec 1, usage-splurge run; only this proble
   hard/OeisA108866.R2.H1/R2H1_iff.lean, linked to the exact merged R1/R2 reduction definitions (built locally from
   upstream main). R2.H1 ⟺ W5 (no prime p>3 with p^5 | num F(p)); W5 ⇒ R1.H1. Builds on kumagi's Core.lean.
   W5 is open (Wolstenholme-type); numerics: v_p = 2 for all 5 ≤ p < 50000 except p = 7, 16843 (v_p = 3).
-  Not a proof of any step; not submitted (desk queue_full). No lease, no PR.
+  Also `upstream_R1_H2_of_C3`: C3 (no prime p>3, 1<m<p with p^3 | num F(m)) ⇒ R1.H2; numerics: no p^2 | num F(m)
+  for m ≤ 1000, p ≤ 2·10^5. Not a proof of any step; not submitted (desk queue_full). No lease, no PR.
 - Candidates triaged and skipped: oeis-a214625 (open dynamical primes, reductions #114223/#138179 open),
   oeis-a366417 (needs modularity of X0(11)), Erdos940 R2.H3 (needs Heath-Brown), Erdos11 finite_bound2 steps
   (huge finite computation), Erdos1182 R2.H2 (large Ramsey certificate), Green65 R1.H2 (analytic).

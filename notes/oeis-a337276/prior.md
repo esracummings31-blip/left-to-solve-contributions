@@ -69,3 +69,4 @@ Update ~9:18 PM CT: + `pmultiple_bound`, `frontier_of_proper_bound` (Cor 5.3: U_
 explicit Chebyshev form), `novelty_forced` (Lemma 2.1 "only if"), `seqA_valid`, `seqA_lex_least` (faithfulness:
 formal sequence = lexicographically earliest infinite valid sequence), `wolley_eq_seqA`.
 reduction.lean: 1836 lines, 41 #print axioms all [propext, Classical.choice, Quot.sound].
+Update ~9:21 PM CT: + `repeated_large_primes` (Lemma 6.3 explicit: #{n ≤ X : r² | n for a prime r > Y} ≤ X/Y). 1913 lines, 42 #print axioms all standard.

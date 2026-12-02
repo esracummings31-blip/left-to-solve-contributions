@@ -1793,6 +1793,82 @@ theorem wolley_eq_seqA (k : ℕ) (hk : 1 ≤ k) : wolley k = seqA (k - 1) := by
 end OMA.S_oeis_a337276
 
 
+namespace OMA.S_oeis_a337276
+
+lemma telescope (Y : ℕ) (hY : 1 ≤ Y) (n : ℕ) :
+    ∑ r ∈ Finset.Ioc Y (Y + n), (1 : ℝ) / ((r : ℝ) * ((r : ℝ) - 1)) = 1 / (Y : ℝ) - 1 / ((Y + n : ℕ) : ℝ) := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [show Y + (n + 1) = (Y + n) + 1 by omega, Finset.sum_Ioc_succ_top (by omega), ih]
+    rw [show (((Y + n + 1 : ℕ)) : ℝ) = ((Y + n : ℕ) : ℝ) + 1 by push_cast; ring]
+    have ha : (0 : ℝ) < ((Y + n : ℕ) : ℝ) := by
+      have : 1 ≤ Y + n := by omega
+      exact_mod_cast (show 0 < Y + n by omega)
+    generalize ((Y + n : ℕ) : ℝ) = a at *
+    rw [show a + 1 - 1 = a by ring]
+    field_simp
+    ring
+
+open Classical in
+/-- **Nichols Lemma 6.3 (explicit form)**: the number of `n ∈ [1, X]` divisible by `r²` for some
+prime `r > Y` is at most `X / Y`. (With `Y = (log X)^3` this is `o(X / (log log X)^2)`.) -/
+theorem repeated_large_primes (X Y : ℕ) (hY : 1 ≤ Y) :
+    ((((Finset.Icc 1 X).filter (fun n => ∃ r : ℕ, r.Prime ∧ Y < r ∧ r ^ 2 ∣ n)).card : ℕ) : ℝ) ≤
+      (X : ℝ) / (Y : ℝ) := by
+  classical
+  by_cases hXY : X ≤ Y
+  · -- then no such n exists: r > Y ≥ X ≥ n ≥ r²
+    have : (Finset.Icc 1 X).filter (fun n => ∃ r : ℕ, r.Prime ∧ Y < r ∧ r ^ 2 ∣ n) = ∅ := by
+      apply Finset.filter_false_of_mem
+      rintro n hn ⟨r, hr, hYr, hd⟩
+      simp only [Finset.mem_Icc] at hn
+      have := Nat.le_of_dvd (by omega) hd
+      have : r ≤ r ^ 2 := by nlinarith [hr.two_le]
+      omega
+    rw [this, Finset.card_empty, Nat.cast_zero]
+    positivity
+  replace hXY : Y < X := by omega
+  have hsub : (Finset.Icc 1 X).filter (fun n => ∃ r : ℕ, r.Prime ∧ Y < r ∧ r ^ 2 ∣ n) ⊆
+      (Finset.Ioc Y X).biUnion (fun r => (Finset.Ioc 0 X).filter (fun n => r ^ 2 ∣ n)) := by
+    intro n hn
+    simp only [Finset.mem_filter, Finset.mem_Icc] at hn
+    obtain ⟨⟨hn1, hnX⟩, r, hr, hYr, hd⟩ := hn
+    have := Nat.le_of_dvd (by omega) hd
+    have : r ≤ r ^ 2 := by nlinarith [hr.two_le]
+    simp only [Finset.mem_biUnion, Finset.mem_Ioc, Finset.mem_filter]
+    exact ⟨r, ⟨hYr, by omega⟩, ⟨by omega, hnX⟩, hd⟩
+  have hcard := (Finset.card_le_card hsub).trans Finset.card_biUnion_le
+  simp only [Nat.Ioc_filter_dvd_card_eq_div] at hcard
+  have hcardR : (((Finset.Icc 1 X).filter (fun n => ∃ r : ℕ, r.Prime ∧ Y < r ∧ r ^ 2 ∣ n)).card : ℝ) ≤
+      ∑ r ∈ Finset.Ioc Y X, ((X / r ^ 2 : ℕ) : ℝ) := by exact_mod_cast hcard
+  have hterm : ∀ r ∈ Finset.Ioc Y X, ((X / r ^ 2 : ℕ) : ℝ) ≤
+      (X : ℝ) * (1 / ((r : ℝ) * ((r : ℝ) - 1))) := by
+    intro r hr
+    simp only [Finset.mem_Ioc] at hr
+    have hr2 : (2 : ℝ) ≤ r := by exact_mod_cast (show 2 ≤ r by omega)
+    calc ((X / r ^ 2 : ℕ) : ℝ) ≤ (X : ℝ) / ((r : ℝ) ^ 2) := by
+          have := (Nat.cast_div_le : ((X / r ^ 2 : ℕ) : ℝ) ≤ (X : ℝ) / ((r ^ 2 : ℕ) : ℝ))
+          push_cast at this; exact this
+      _ ≤ (X : ℝ) * (1 / ((r : ℝ) * ((r : ℝ) - 1))) := by
+        rw [mul_one_div]
+        apply div_le_div_of_nonneg_left (by positivity) (by nlinarith) (by nlinarith)
+  have hsum := Finset.sum_le_sum hterm
+  rw [← Finset.mul_sum] at hsum
+  obtain ⟨n, rfl⟩ : ∃ n, X = Y + n := ⟨X - Y, by omega⟩
+  rw [telescope Y hY n] at hsum
+  have hYpos : (0 : ℝ) < Y := by exact_mod_cast hY
+  have : (0 : ℝ) ≤ 1 / ((Y + n : ℕ) : ℝ) := by positivity
+  have hX0 : (0 : ℝ) ≤ ((Y + n : ℕ) : ℝ) := by positivity
+  calc _ ≤ _ := hcardR
+    _ ≤ ((Y + n : ℕ) : ℝ) * (1 / (Y : ℝ) - 1 / ((Y + n : ℕ) : ℝ)) := hsum
+    _ ≤ ((Y + n : ℕ) : ℝ) * (1 / (Y : ℝ)) := by
+        apply mul_le_mul_of_nonneg_left _ hX0; linarith
+    _ = _ := by rw [mul_one_div]
+
+end OMA.S_oeis_a337276
+
+
 #print axioms OMA.S_oeis_a337276.terms_succ_spec
 #print axioms OMA.S_oeis_a337276.every_prime_seen
 #print axioms OMA.S_oeis_a337276.debut_shape
@@ -1834,3 +1910,4 @@ end OMA.S_oeis_a337276
 #print axioms OMA.S_oeis_a337276.seqA_valid
 #print axioms OMA.S_oeis_a337276.seqA_lex_least
 #print axioms OMA.S_oeis_a337276.wolley_eq_seqA
+#print axioms OMA.S_oeis_a337276.repeated_large_primes

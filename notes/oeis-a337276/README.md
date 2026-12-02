@@ -35,7 +35,8 @@ Main results (here `x k` is A336957(k+2), the newest term of the prefix `terms k
   novelty holds), `seqA_valid` and `seqA_lex_least` (the formal sequence is valid and, among all infinite valid
   sequences 1, 2, ... agreeing with it so far, its next term is least, i.e. it is the lexicographically earliest
   one, A336957's definition), `wolley_eq_seqA`.
-- `check_output.txt`: the `lake env lean reduction.lean` output (41 `#print axioms` lines, all
+- `repeated_large_primes` (Lemma 6.3, explicit: at most X/Y integers n ≤ X are divisible by r² for a prime r > Y).
+- `check_output.txt`: the `lake env lean reduction.lean` output (42 `#print axioms` lines, all
   `[propext, Classical.choice, Quot.sound]`).
 
 The remaining hypothesis, `ProperRatio` (Nichols' inequality (8.6)): for an omitted `m` with two distinct

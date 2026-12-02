@@ -13,7 +13,7 @@ for m in range(2,M):
     out.append(f"  have h : OeisA108866.ratExpression {m} = (({N} : ℤ) : ℚ) / (({D} : ℤ) : ℚ) := by")
     out.append(f"    simp only [OeisA108866.ratExpression, Finset.sum_range_succ, Finset.sum_range_zero]")
     if m>=257:
-        out.append("    rw [" + ", ".join(f"show (2:ℚ)^{k} = 2^{k//3} * 2^{k//3} * 2^{k-2*(k//3)} from by rw [← pow_add, ← pow_add]" for k in range(257,m+1)) + "]")
+        out.append("    rw [" + ", ".join(f"show (2:ℚ)^{k} = " + " * ".join(f"2^{c}" for c in [250]*(k//250) + ([k%250] if k%250 else [])) + " from by rw [" + ", ".join(["← pow_add"]*((k+249)//250-1)) + "]" for k in range(257,m+1)) + "]")
     out.append(f"    norm_num")
     out.append(f"  rw [h, Rat.num_div_eq_of_coprime (by norm_num) (by norm_num)]")
     out.append(f"  decide +kernel")

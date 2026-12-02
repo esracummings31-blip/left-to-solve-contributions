@@ -302,3 +302,4 @@ Session 2 on oeis-a337276 (8:52 PM CT Dec 1, usage-splurge run; only this proble
 - ~9:12 PM CT: + Lemma 8.4 (alpha_gt_beta), Lemma 2.7 (fifo, appears_of_frequent_support); 35 checked theorems, 1676 lines.
 - ~9:18 PM CT: + Cor 5.3 elementary part, Lemma 2.1 only-if, faithfulness (seqA_lex_least); 41 checked theorems, 1836 lines.
 - ~9:21 PM CT: + Lemma 6.3 explicit (repeated_large_primes); 42 checked theorems, 1913 lines.
+- ~9:23 PM CT: + Lemma 5.4 counting core (pcount_ge_sieve); 43 checked theorems, 1954 lines. Usage 41.5%.

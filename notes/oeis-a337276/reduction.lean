@@ -1869,6 +1869,46 @@ theorem repeated_large_primes (X Y : ℕ) (hY : 1 ≤ Y) :
 end OMA.S_oeis_a337276
 
 
+namespace OMA.S_oeis_a337276
+
+open Classical in
+/-- **Nichols Lemma 5.4, counting form of the combinatorial core**: in the setting of
+`sieve_family_historical` (`V = x (k+1)` full, `A = x k` free, `H = x (k+2)`), the number of
+`P(m)`-proper terms among `x 0..x (k+1)` is at least `#{u : 1 < u, t u < H, gcd(u, m A V) = 1}`.
+(Nichols then lower-bounds this sieve count by `H/(p log log H)` using Mertens; not done here.) -/
+theorem pcount_ge_sieve (m t q : ℕ) (ht : t.Prime) (hq : q.Prime) (htq : t ≠ q)
+    (htm : t ∣ m) (hqm : q ∣ m) (k : ℕ) (hV : Full m (x (k + 1))) (hA : Free m (x k)) :
+    ((Finset.range (x (k + 2))).filter (fun u => 1 < u ∧ t * u < x (k + 2) ∧
+        Nat.Coprime u (m * x k * x (k + 1)))).card ≤ Pcount m (k + 1) := by
+  rw [Pcount, cnt_eq_card]
+  have hfam : ∀ u, (1 < u ∧ t * u < x (k + 2) ∧ Nat.Coprime u (m * x k * x (k + 1))) →
+      ∃ j ≤ k + 1, x j = t * u ∧ Proper m (x j) := fun u hu =>
+    sieve_family_historical m t q ht hq htq htm hqm k hV hA u hu.1 hu.2.2 hu.2.1
+  let f : ℕ → ℕ := fun u =>
+    if h : (1 < u ∧ t * u < x (k + 2) ∧ Nat.Coprime u (m * x k * x (k + 1))) then
+      Classical.choose (hfam u h) else 0
+  have hf : ∀ u, (h : 1 < u ∧ t * u < x (k + 2) ∧ Nat.Coprime u (m * x k * x (k + 1))) →
+      f u ≤ k + 1 ∧ x (f u) = t * u ∧ Proper m (x (f u)) := by
+    intro u h
+    simp only [f, dif_pos h]
+    exact Classical.choose_spec (hfam u h)
+  apply Finset.card_le_card_of_injOn f
+  · intro u hu
+    simp only [Finset.coe_filter, Finset.mem_range, Set.mem_setOf_eq] at hu
+    obtain ⟨a, -, c⟩ := hf u hu.2
+    simp only [Finset.coe_filter, Finset.mem_range, Set.mem_setOf_eq]
+    exact ⟨by omega, c⟩
+  · intro u hu u' hu' he
+    simp only [Finset.coe_filter, Finset.mem_range, Set.mem_setOf_eq] at hu hu'
+    obtain ⟨-, b, -⟩ := hf u hu.2
+    obtain ⟨-, b', -⟩ := hf u' hu'.2
+    have he' : f u = f u' := he
+    rw [he', b'] at b
+    exact (Nat.eq_of_mul_eq_mul_left ht.pos b).symm
+
+end OMA.S_oeis_a337276
+
+
 #print axioms OMA.S_oeis_a337276.terms_succ_spec
 #print axioms OMA.S_oeis_a337276.every_prime_seen
 #print axioms OMA.S_oeis_a337276.debut_shape
@@ -1911,3 +1951,4 @@ end OMA.S_oeis_a337276
 #print axioms OMA.S_oeis_a337276.seqA_lex_least
 #print axioms OMA.S_oeis_a337276.wolley_eq_seqA
 #print axioms OMA.S_oeis_a337276.repeated_large_primes
+#print axioms OMA.S_oeis_a337276.pcount_ge_sieve
